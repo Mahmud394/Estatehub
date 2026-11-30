@@ -5,7 +5,7 @@ import { formatTitle } from '../hooks/useDocumentTitle.js';
 // Sets the browser tab title for every page from one list, so each page does not need its own code.
 // Pages that know a better title once their data loads (a property name, a broker name)
 // call useDocumentTitle(...) themselves; this list gives them a sensible title while loading.
-const HOME_TITLE = 'EstateHub | Find property in Bangladesh';
+const HOME_TITLE = 'EstateHub';
 
 const TITLES = [
   ['/', null], // home uses HOME_TITLE
