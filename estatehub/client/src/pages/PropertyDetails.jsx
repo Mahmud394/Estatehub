@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BedDouble, Bath, Ruler, MapPin, Building } from 'lucide-react';
@@ -35,6 +36,7 @@ export default function PropertyDetails() {
   const { id } = useParams();
   const [state, setState] = useState({ loading: true });
   const [active, setActive] = useState(0);
+  useDocumentTitle(state.data?.title); // tab shows the property name once it has loaded
 
   useEffect(() => {
     setState({ loading: true });
