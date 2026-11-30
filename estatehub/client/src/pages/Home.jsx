@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useOrbitMode, OrbitRing, OrbitStage, OrbitCarousel } from '../components/PropertyOrbit.jsx';
+import { useOrbitMode, OrbitRing, OrbitCarousel } from '../components/PropertyOrbit.jsx';
 import PropertySearchBar from '../components/PropertySearchBar.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
 import BrokerCard from '../components/BrokerCard.jsx';
@@ -100,8 +100,7 @@ export default function Home() {
           </div>
         </div>
 
-        {mode === 'compact' && orbitItems.length > 0 && <OrbitStage properties={orbitItems} />}
-        {mode === 'carousel' && orbitItems.length > 0 && <OrbitCarousel properties={orbitItems} />}
+        {!orbit && orbitItems.length > 0 && <OrbitCarousel properties={orbitItems} />}
         {props.error && <div className="relative z-10 mx-auto max-w-xl px-4 pb-10"><ErrorMessage message={props.error} onRetry={props.reload} /></div>}
       </section>
 
