@@ -1,333 +1,293 @@
 # EstateHub
 
-Smart real estate marketplace (React + Express + MySQL). University Software Engineering capstone project.
+A real-estate marketplace for Bangladesh. Brokers post land, apartments, houses and commercial property for sale or rent; clients search, save, message and review; an admin approves every listing and moderates the site. Built as a university Software Engineering capstone.
 
-**Status:** All 6 phases complete (admin dashboard, moderation and reports, on top of EstateAI, comments, messaging, favorites, reviews and notifications).
+**Live site:** https://estatehub-estatehub-delta.vercel.app
+
+**Stack:** React 18 + Vite + Tailwind CSS (client) · Node.js + Express (API) · MySQL · Nodemailer · EstateAI (built-in assistant) · deployed on Vercel with a Railway MySQL database.
+
+## Contents
+
+1. [Features](#features)
+2. [Folder structure](#folder-structure)
+3. [Run it on your PC (VS Code)](#run-it-on-your-pc-vs-code)
+4. [Environment variables](#environment-variables)
+5. [Accounts, sign-in and password reset](#accounts-sign-in-and-password-reset)
+6. [Emails](#emails)
+7. [EstateAI](#estateai)
+8. [Admin panel](#admin-panel)
+9. [Deploy on Vercel + Railway](#deploy-on-vercel--railway)
+10. [Database scripts](#database-scripts)
+11. [Tests](#tests)
+12. [Security](#security)
+13. [Troubleshooting](#troubleshooting)
+14. [Design decisions](#design-decisions)
+15. [Limitations](#limitations)
+16. [Project history](#project-history)
+
+## Features
+
+| Role | What they can do |
+|---|---|
+| **Visitor** | Browse and search approved listings (filters, sorting, pagination), view details and photos, see broker profiles and reviews, use EstateAI, register or log in. |
+| **Client** | Save favorites, comment on listings, send private messages to brokers, rate and review brokers (one review per broker), report content, get notifications. |
+| **Broker** | Create, edit and delete own listings with photos, mark them sold or rented, read comments and messages, edit a public profile. New or changed listings wait for admin approval, and the broker account must be verified by an admin. |
+| **Admin** | Dashboard counters, approve or reject listings (with a reason), verify or reject brokers, suspend or activate users, hide comments and reviews, resolve reports, read the audit log, send a test email. |
+
+**For everyone:** register and log in (email and password, or **Continue with Google**), **forgot and reset password**, **show/hide password** button on every password field, welcome email, notification bell, responsive layout, a home page with a circular property orbit that shows different listings on every refresh, and a browser tab title and logo (favicon) that follow the page you are on.
 
 ## Folder structure
 
 ```
 estatehub/
-├── client/                 React + Vite + Tailwind frontend
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js      (proxies /api to the backend)
-│   ├── tailwind.config.js
-│   ├── postcss.config.js
+├── api/index.js              Vercel entry: exports the Express app
+├── vercel.json               Build settings and rewrites (/api/* -> the API, the rest -> index.html)
+├── package.json              Server dependencies for Vercel
+├── docker-compose.yml        Optional: run everything with Docker
+├── client/                   React + Vite + Tailwind
+│   ├── index.html            Title, favicon links
+│   ├── public/               favicon.svg, favicon-32.png, favicon-192.png, apple-touch-icon.png
+│   ├── .env.example          VITE_GOOGLE_CLIENT_ID
 │   └── src/
-│       ├── main.jsx
-│       ├── App.jsx
-│       ├── hooks/          useApi.js, useMediaQuery.js, usePolling.js, usePagedAdmin.js
-│       ├── services/api.js
-│       ├── styles/index.css
-│       ├── context/        AuthContext.jsx, FavoritesContext.jsx
-│       ├── layouts/MainLayout.jsx
-│       ├── utils/format.js
-│       ├── components/     Navbar, Footer, PropertyCard, PropertyFilters, Pagination, FormField,
-│       │                   ProtectedRoute, ConfirmationDialog, StateViews (Loading/Empty/Error),
-│       │                   PropertyOrbit, PropertySearchBar, BrokerCard, ReviewCard, Stars, Avatar, Reveal,
-│       │                   NotificationBell, FavoriteButton, CommentsSection, ContactBrokerForm,
-│       │                   MessagesView, ReviewsSection, RatingSummary, StarRatingInput,
-│       │                   ReportButton, AdminBits
-│       ├── pages/admin/    AdminLayout, AdminDashboard, AdminListings, AdminBrokers, AdminUsers,
-│       │                   AdminModeration, AdminReports, AdminAudit
-│       └── pages/          Home, Login, Register, Properties, PropertyDetails, Brokers, Messages, Favorites, Account, Assistant,
-│                           BrokerPublicProfile, StaticPage (About/Terms/Privacy), NotFound,
-│                           broker/ (BrokerDashboard, PropertyForm, BrokerProfile, BrokerComments)
-├── server/                 Express REST API
-│   ├── package.json
+│       ├── main.jsx, App.jsx
+│       ├── context/          AuthContext, FavoritesContext
+│       ├── hooks/            useApi, useMediaQuery, usePolling, usePagedAdmin, useDocumentTitle
+│       ├── services/api.js   One fetch wrapper for every API call
+│       ├── layouts/          MainLayout
+│       ├── utils/            format.js, propertyImages.js
+│       ├── components/       Navbar, Footer, PropertyCard, PropertyFilters, PropertyOrbit, FormField (with
+│       │                     show/hide password), GoogleButton, TitleManager, ProtectedRoute, CommentsSection,
+│       │                     ReviewsSection, MessagesView, NotificationBell, ReportButton, AdminBits, ...
+│       └── pages/            Home, Properties, PropertyDetails, Brokers, BrokerPublicProfile, Assistant,
+│                             Login, Register, ForgotPassword, ResetPassword, Account, Favorites, Messages,
+│                             StaticPage (About/Terms/Privacy), NotFound,
+│                             broker/ (Dashboard, PropertyForm, Profile, Comments),
+│                             admin/ (Layout, Dashboard, Listings, Brokers, Users, Moderation, Reports, Audit)
+├── server/                   Express REST API
 │   ├── .env.example
-│   ├── uploads/
-│   └── src/
-│       ├── server.js
-│       ├── app.js
-│       ├── config/         env.js, db.js
-│       ├── routes/         index.js, health.js, auth.js, properties.js, brokers.js, public.js,
-│       │                   comments.js, favorites.js, conversations.js, reviews.js, notifications.js, ai.js
-│       ├── controllers/    authController, propertyController, brokerController, publicController,
-│       │                   commentController, favoriteController, conversationController,
-│       │                   reviewController, notificationController, aiController
-│       ├── services/       propertyService.js, mailService.js (e-mail), notificationService.js,
-│       │                   aiService.js, ai/ (nlp.js, filters.js, llmClient.js, knowledge.js)
-│       ├── validators/     authSchemas.js, propertySchemas.js, interactionSchemas.js, aiSchemas.js (zod)
-│       ├── middleware/     auth.js, validate.js, upload.js, rateLimit.js, errorHandler.js
-│       └── utils/          response.js, initDb.js, seedDemo.js, names.js, testMail.js
-│   └── tests/              permissions.test.js, public.test.js, interactions.test.js, unit.test.js, ai.test.js, ai.unit.test.js
-├── database/schema.sql     All tables, keys, indexes
-├── docs/                   api-documentation.md, er-diagram.md
-├── .gitignore
-└── README.md
+│   ├── src/
+│   │   ├── server.js, app.js
+│   │   ├── config/           env.js, db.js
+│   │   ├── routes/           auth, properties, brokers, public, comments, favorites, conversations,
+│   │   │                     reviews, notifications, reports, ai, admin, health
+│   │   ├── controllers/      one per route file
+│   │   ├── services/         mailService, googleAuth, storage, auditService, notificationService,
+│   │   │                     propertyService, aiService, ai/ (nlp, knowledge, places, units, insights,
+│   │   │                     filters, llmClient)
+│   │   ├── validators/       zod schemas
+│   │   ├── middleware/       auth, validate, upload, rateLimit, errorHandler
+│   │   └── utils/            response, names, initDb, initProd, createAdmin, seedDemo, testMail
+│   └── tests/                11 test files (unit and integration)
+├── database/schema.sql       All 13 tables, keys and indexes
+└── docs/                     api-documentation.md, er-diagram.md, vercel-deploy.md
 ```
 
-## Requirements (install these first)
+## Run it on your PC (VS Code)
 
-1. **Node.js 18 or newer** – https://nodejs.org (choose LTS). Check with `node -v`.
-2. **MySQL 8** – https://dev.mysql.com/downloads/installer/ (or XAMPP / MySQL Workbench bundle). Remember the root password you set.
-3. **VS Code** – https://code.visualstudio.com
+> These steps are **only for running on your own computer**. A Vercel deployment does not use them (see [Deploy](#deploy-on-vercel--railway)).
 
-## Run it in VS Code
+**Install first:** [Node.js 18+](https://nodejs.org) (LTS), [MySQL 8](https://dev.mysql.com/downloads/installer/) (remember the root password) and [VS Code](https://code.visualstudio.com).
 
-1. Put the `estatehub` folder somewhere easy, e.g. `Documents`. In VS Code: **File → Open Folder → estatehub**.
-2. Open the terminal: **Terminal → New Terminal** (`` Ctrl+` ``).
+1. In VS Code: **File → Open Folder →** the `estatehub` folder, then **Terminal → New Terminal**.
+2. **Backend:**
+   ```bash
+   cd server
+   npm install
+   copy .env.example .env        # Mac/Linux: cp .env.example .env
+   ```
+   Open `server/.env`, set `DB_PASSWORD` (your MySQL root password) and `JWT_SECRET` (a long random string). Never share or commit this file.
+3. **Create the database** (MySQL must be running):
+   ```bash
+   npm run db:init
+   ```
+   This creates all tables and clearly labelled **demo data**. Demo accounts (password `Demo@12345`):
 
-### Step 1 – Backend setup
+   | Role | Email |
+   |---|---|
+   | Admin | admin@gmail.com |
+   | Broker | broker1@gmail.com, broker2@gmail.com |
+   | Client | client1@gmail.com, client2@gmail.com |
+
+   > `db:init` **drops and recreates** the tables. Use it only on a local or development database.
+4. **Start the API:** `npm run dev`, then open http://localhost:5000/api/health. You should see `"database": "up"`.
+5. **Start the client** in a second terminal:
+   ```bash
+   cd client
+   npm install
+   npm run dev
+   ```
+   Open http://localhost:5173.
+
+## Environment variables
+
+Set these in `server/.env` on your PC, or in **Vercel → Settings → Environment Variables** when deployed. Never commit real values.
+
+| Variable | Purpose |
+|---|---|
+| `PORT`, `NODE_ENV` | Server port (5000) and mode. `production` makes the login cookie secure, which breaks plain `http://localhost`, so use `development` locally. |
+| `CLIENT_URL` | The site URL, with no trailing slash. Used for CORS and for links inside emails. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection. Add `DB_SSL=true` only for providers that need SSL (Railway does not). |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Signs the login token (long random secret, default expiry 7 days). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Email sending. Leave `SMTP_HOST` empty to skip emails. On Vercel, enter `MAIL_FROM` **without quotes**. |
+| `GOOGLE_CLIENT_ID` (server) and `VITE_GOOGLE_CLIENT_ID` (client) | "Continue with Google". Same client id in both. The `VITE_` one is read at build time, so redeploy after adding it. Leave both empty to hide the button. |
+| `BLOB_READ_WRITE_TOKEN` | Photo storage on Vercel Blob. Without it, photos go to the local `uploads/` folder. |
+| `LLM_API_KEY` (optional) | Turns on EstateAI's smart mode. Empty = free rule-based mode. |
+
+## Accounts, sign-in and password reset
+
+- **Register / log in:** a password needs 8+ characters with a letter and a number. Login uses a JWT in an **HTTP-only cookie**, and the user is re-read from MySQL on every request, so suspending a user takes effect immediately. Admins cannot be registered through the API.
+- **Continue with Google:** Google gives the browser a signed ID token, and the server verifies the signature, audience, issuer, expiry and verified email using Node's built-in `crypto` (no extra package). An existing email is logged in and linked; a new email creates an account (client or broker, chosen on the register page).
+  - **Setup:** [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → OAuth client ID → *Web application*. Add your site URL (and `http://localhost:5173` for local use) under **Authorized JavaScript origins**. Put the client id in `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`. While the consent screen is in *Testing*, add your Gmail under **Test users**.
+- **Forgot password:** the user enters an email and gets a one-time link that expires in 30 minutes and works once. Only a SHA-256 hash of the token is stored, and the reply is the same whether or not the account exists.
+- **Welcome email:** sent after registration and the first Google sign-in.
+
+## Emails
+
+Nodemailer sends through any SMTP server (Gmail needs 2-Step Verification and a 16-character **App Password**, no spaces, and `SMTP_USER` must be the same Gmail account that created it).
+
+| When | Who gets it |
+|---|---|
+| New account (client or broker) | The new user (welcome) |
+| Forgot password | The user (reset link, 30 minutes) |
+| New message from a client | The broker (first unread message only, so chat does not spam) |
+| New comment on a listing | The listing's broker |
+| New review | The broker |
+| Admin approves or rejects a listing | The broker |
+| Admin verifies or rejects a broker | That broker |
+
+Emails never contain message or comment text, only a short sentence and a link. A failed email never breaks the action that caused it. On Vercel the function waits for the email to finish (`waitUntil`).
+
+**Check that email works:** log in as admin → **Dashboard → Send test email**. It sends to your own address and, if it fails, says why (for example "Gmail rejected the login: use a 16-character App Password"). From the terminal: `cd server && npm run mail:test your@email.com`.
+
+## EstateAI
+
+EstateAI is a natural-language interface to the real database. It cannot invent a property, a price or a broker.
+
+1. **Understand:** `services/ai/nlp.js` reads the sentence (English, Banglish, Bangla script, typos) for purpose, type, place, budget (lakh, crore, k), bedrooms and size. Katha, bigha, decimal and acre are converted (1 katha = 720 sq ft is assumed and stated).
+2. **Optional smart mode:** if `LLM_API_KEY` is set, a language model also turns the sentence into JSON filters (`llmClient.js`). Rules win where they found a value; the model only fills gaps and never writes the answer.
+3. **Check:** every filter goes through `sanitizeFilters()`; unknown places and strange values are dropped.
+4. **Search real data:** parameterized SQL on **approved and available listings only**. Statistics, counts and broker ratings come from read-only queries in `insights.js`.
+5. **Answer:** the reply text comes from our templates. Unknown places get an honest "sorry" with real alternatives, never a silent wide search.
+
+Try: `3 bedroom apartment for sale in Uttara under 1 crore` · `cheapest first` · `5 bedroom flat for rent in Mirpur` · `flat for rent in Sylhet` · `average rent in Mirpur` · `best brokers in Uttara` · `convert 5 katha to sqft` · `mirpur e flat bhara 20k` · `what is EstateHub?` · `Should I take a home loan?` (refused: no legal or financial advice).
+
+**Smart mode (optional):** set `LLM_API_KEY` (and optionally `LLM_PROVIDER=anthropic|openai`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TIMEOUT_MS`) and restart. The model sees only the typed sentence and the list of place names, never users, messages or addresses. On any failure it falls back to rules automatically. The live site currently runs in rule-based mode.
+
+## Admin panel
+
+Log in as an admin and open `/admin`:
+
+- **Listings:** filter by status, approve or reject (with a reason). The broker gets a bell notification and an email.
+- **Brokers:** verify or reject. Only verified brokers can be messaged or reviewed.
+- **Users:** suspend or activate (not yourself or another admin).
+- **Moderation:** hide or unhide comments and reviews.
+- **Reports:** users can report a listing, comment, review or broker (reason 10 to 500 characters, no self-reports, one open report each). Admins resolve or dismiss them.
+- **Audit log:** every admin action, including each time an admin opens a private conversation (read-only).
+- **Dashboard:** counters, recent activity and the **Send test email** button.
+
+All `/api/admin/*` routes are behind `requireAuth` + `requireRole('admin')` on the server.
+
+## Deploy on Vercel + Railway
+
+The React app is served as static files and the Express API runs as one serverless function (`api/index.js`). Full guide: [`docs/vercel-deploy.md`](docs/vercel-deploy.md).
+
+1. **Database:** create a MySQL service on [Railway](https://railway.app) and note the host, port, user, password and database name.
+2. **GitHub:** push the project. **Every push to `main` deploys automatically.**
+3. **Vercel:** import the repository. If the project sits in a subfolder, set it as the Root Directory. `vercel.json` already sets the install and build commands.
+4. **Storage:** create a Vercel Blob store (photos). This adds `BLOB_READ_WRITE_TOKEN`.
+5. **Variables:** add everything from the [table above](#environment-variables) in **Settings → Environment Variables** (`CLIENT_URL` = your Vercel URL). **After adding or changing a variable, press Redeploy**, otherwise the old value stays.
+6. **Create the tables and the admin** from your PC, with the cloud values in `server/.env`:
+   ```bash
+   cd server
+   npm install
+   npm run db:init:prod
+   npm run create-admin
+   ```
+   > **Never run `npm run db:init` against the cloud database.** It drops every table and adds demo data.
+7. Open the site, log in as admin, and press **Send test email**.
+
+**What differs on Vercel:** photos go to Vercel Blob one at a time with a 4 MB limit (Vercel's body limit is about 4.5 MB), the database pool is small, emails use `waitUntil`, the function limit is 30 seconds, and `bcryptjs` replaces `bcrypt`.
+
+**Secrets:** if a password, JWT secret or SMTP password was ever pasted in a chat, screenshot or commit, replace it with a new one and redeploy. Never commit `.env`.
+
+**Optional Docker:** `copy .env.docker.example .env`, then `docker compose up --build`, then `docker compose exec server npm run db:init`. Open http://localhost:8080. For demos, not hardened production.
+
+## Database scripts
+
+| Command (inside `server`) | What it does |
+|---|---|
+| `npm run db:init` | **Local only.** Drops tables, recreates them from `schema.sql`, adds demo data. |
+| `npm run db:init:prod` | **Cloud.** Creates missing tables (`IF NOT EXISTS`), adds the `users.google_id` column if missing, never deletes, adds no demo data. Safe to repeat. Run it again after updating the code. |
+| `npm run create-admin` | Creates the real admin account (hashed password, asks in the terminal). |
+| `npm run mail:test` | Sends a test email from the terminal. |
+
+**Tables (13):** users, broker_profiles, properties, property_images, comments, conversations, messages, favorites, reviews, notifications, reports, audit_logs, password_resets. See `docs/er-diagram.md`.
+
+## Tests
 
 ```bash
 cd server
-npm install
+npm test                                   # everything (needs MySQL and db:init once)
+node --test tests/*.unit.test.js tests/unit.test.js   # database-free checks
 ```
 
-Create your environment file:
+- **Integration (MySQL):** permissions and ownership, public pages, comments, messaging privacy, favorites, reviews, EstateAI results, admin and reports. Tests create temporary data and remove it.
+- **Unit (no database):** validation, EstateAI parser, Banglish and typos, units, filter cleaning, LLM request formats, storage rules, mail helpers and Google token checks (signature, audience, issuer, expiry, verified email).
 
-- Windows: `copy .env.example .env`
-- Mac/Linux: `cp .env.example .env`
+## Security
 
-Open `server/.env` and set `DB_PASSWORD` to your MySQL root password, and set `JWT_SECRET` to a long random string. Never share or commit this file.
-
-### Step 2 – Create the database
-
-Make sure MySQL is running, then (still inside `server`):
-
-```bash
-npm run db:init
-```
-
-This creates the `estatehub` database, all tables, and clearly labeled **demo data**. Demo accounts (password for all: `Demo@12345`):
-
-| Role | Email |
-|------|-------|
-| Admin | admin@gmail.com |
-| Broker | broker1@gmail.com, broker2@gmail.com |
-| Client | client1@gmail.com, client2@gmail.com |
-
-> Warning: `db:init` drops and recreates the tables. Run it only on a fresh/dev database.
-
-### Step 3 – Start the backend
-
-```bash
-npm run dev
-```
-
-Open http://localhost:5000/api/health – you should see `"database": "up"`.
-
-### Step 4 – Start the frontend (second terminal)
-
-Click the **+** in the terminal panel to open a new terminal:
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. The page should show **API: up · Database: up**.
+- Passwords hashed with bcrypt (cost 12). Login token in an HTTP-only, SameSite cookie (secure in production).
+- Every query is parameterized; every request body and query is validated with zod.
+- Roles are checked on the server for every request. Hiding a menu link is only cosmetic.
+- Rate limits: login and register 20 per 15 minutes, writes 30 per minute, EstateAI 20 per minute.
+- helmet headers, CORS limited to `CLIENT_URL`, central error handler with no stack traces.
+- Private data: the exact address is shown only to authorised users, conversations are visible only to their two participants (admins read-only and logged), and notifications and emails never contain message text.
+- Reset links: random, hashed in the database, 30 minutes, single use. Google tokens are fully verified on the server.
 
 ## Troubleshooting
 
 | Problem | Fix |
-|---------|-----|
-| `ER_ACCESS_DENIED_ERROR` | Wrong `DB_USER`/`DB_PASSWORD` in `server/.env` |
-| `ECONNREFUSED 3306` | MySQL isn't running – start the MySQL service |
-| Password library | The project now uses `bcryptjs` (pure JavaScript, installs everywhere, same hash format as `bcrypt`). Run `npm install` in `server` once after updating |
-| Page says "Problem: Failed to fetch" | Backend isn't running on port 5000 |
-| Port already in use | Change `PORT` in `server/.env` and the proxy target in `client/vite.config.js` |
-
-## Try Phase 2
-
-Database is unchanged since Phase 1, so you do **not** need to run `db:init` again (only if you have not run it yet).
-Restart both servers, then:
-
-1. Open http://localhost:5173/properties. You should see the 8 demo listings. Try the filters, sorting, pagination (page size 9) and **Clear**.
-2. Click a listing: gallery, details, broker card and similar properties.
-3. Log in as `broker1@gmail.com` / `Demo@12345`. The account menu now has **My dashboard**.
-4. **Add property**: fill the form. The listing is created as *pending* and you are taken to the edit page to upload photos. It does **not** appear on `/properties` yet (only approved ones do).
-5. Approve it as an admin: log in as `admin@gmail.com` and open **Admin → Listings** (Phase 6). It now shows on `/properties`.
-6. Edit the approved listing's price: it goes back to *pending* (re-approval workflow).
-7. Log in as `broker2@gmail.com` and open `/broker`. You cannot see or edit broker1's listings.
-8. Register a new buyer account. Visiting `/broker` redirects away, and the API returns 403 for broker actions.
-
-### Run the automated tests
-
-With MySQL running and `db:init` done once:
-
-```bash
-cd server
-npm test
-```
-
-The tests create temporary users, check registration rules, role permissions, ownership checks, re-approval, the hidden private address and search filters, then delete their own data.
-
-## Try Phase 3
-
-Restart both servers (no database changes, no new packages). Then:
-
-1. Open http://localhost:5173. On a desktop-width window (1200px or wider) you should see the **circular orbit**: property cards travel around the headline and search form.
-2. **Hover** a card: it grows, comes to the front, the orbit pauses and extra details (beds, baths, broker) appear. Move the mouse away and the orbit eases back up. Click the card to open its page.
-3. **Keyboard:** press Tab. Focusing a card pauses the orbit too. Use the **Pause orbit** button (bottom right of the hero) to stop it completely.
-4. Make the window narrower than 1200px, or open it on a phone: the orbit becomes a horizontally scrollable carousel.
-5. Turn on *Reduce motion* in your operating system settings and reload: the carousel is shown and nothing moves.
-6. Use the hero search (Buy/Rent, location, type, budget). It opens `/properties` with the matching filters.
-7. Scroll the homepage: highlights (real counts), featured listings, property types, locations, brokers, EstateAI preview, reviews, how it works, call to action.
-8. Open **Find a Broker** (`/brokers`), then **View Profile** on a broker. Footer links to About, Terms and Privacy work.
-
-Run the tests again with `npm test` in `server` (new file: `public.test.js`).
-
-## Try Phase 4
-
-**No database changes.** You do not need to run `db:init` again. Restart both servers, then:
-
-1. Log in as `client1@gmail.com` / `Demo@12345` (or register a client). The navbar now has the bell and the menu has **Messages**, **Saved properties**, **My account**.
-2. Open a property: tap the heart, write a **comment**, and send a **private message** to the broker.
-3. Open the broker's profile (`/brokers/<id>`). After you have messaged them you can give a **1-5 star rating and review**; edit or delete it later. The average and the 5-to-1 breakdown update at once.
-4. Log in as the broker in another browser window: the bell shows the new comment/message, **Messages** shows the thread (updates every few seconds), and **Comments** lists comments on your listings.
-5. Admin-hidden comments/reviews (Phase 6 moderation) cannot be edited by their authors.
-
-Brokers must be **verified** before clients can message or review them. For a new broker:
-`UPDATE estatehub.broker_profiles SET verification_status='approved' WHERE user_id=<ID>;`
-
-### Emails the site sends
-| When | Who gets it |
 |---|---|
-| New account (client or broker) | The new user (welcome) |
-| "Forgot password" | The user, with a one-time link valid 30 minutes |
-| New message / comment / review | The broker or listing owner |
-| Admin approves or rejects a listing or broker | The broker |
+| `ER_ACCESS_DENIED_ERROR` | Wrong `DB_USER` or `DB_PASSWORD` in `server/.env`. |
+| `ECONNREFUSED 3306` | MySQL is not running. |
+| "Failed to fetch" on the page | The API is not running on port 5000. |
+| Port already in use | Change `PORT` in `server/.env` and the proxy target in `client/vite.config.js`. |
+| Cannot log in on `http://localhost` | `NODE_ENV=production` makes the cookie secure. Use `development` locally. |
+| Test email says "Gmail rejected the login" | Use a 16-character App Password (2-Step Verification on, no spaces) from the **same** Gmail as `SMTP_USER`, then redeploy. |
+| Email links point to the wrong site | Set `CLIENT_URL` to the real URL and redeploy. |
+| "Continue with Google" button missing | `VITE_GOOGLE_CLIENT_ID` was added after the last build. Redeploy. |
+| Google says "access blocked" | Add your Gmail under Test users, or publish the consent screen. |
+| Forgot password or Google login errors after an update | Run `npm run db:init:prod` once (adds the new table and column). |
+| Changed a variable on Vercel but nothing changed | Press **Redeploy**. |
+| Favicon or tab title does not update | Browsers cache icons. Hard refresh (`Ctrl+Shift+R`) or open a new tab. |
+| `npm install` shows "vulnerabilities" | Do not run `npm audit fix --force`; it can break the project. |
 
-Admin panel -> Dashboard -> **Send test email** sends a test to your own address and shows the exact reason if it fails.
-Upgrading an existing database: run `npm run db:init:prod` once more (it only adds the new `password_resets` table; nothing is deleted).
+## Design decisions
 
-### Email notifications (optional)
-
-Leave `SMTP_HOST` empty in `server/.env` and emails are simply skipped (in-app notifications still work). To test emails use a free inbox such as Ethereal or Mailtrap, or Gmail with an *app password*, then fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and run:
-
-```bash
-cd server
-npm run mail:test
-```
-
-Emails only contain the property title and a link to your dashboard, never message or comment text.
-
-### Tests
-
-`npm test` (needs MySQL) now also covers comments, messaging privacy, favorites and reviews. `node --test tests/unit.test.js` runs the database-free checks.
-
-## Try Phase 5 (EstateAI)
-
-**No database changes** and **no new packages**. Restart both servers, then open **AI Assistant** in the top bar (`/assistant`; no login needed).
-
-Try these messages:
-
-1. `3 bedroom apartment for sale in Uttara under 1 crore` : you get real listings and a "What I searched for" row of filter chips.
-2. `cheapest first`, then `only for rent` : follow-up messages refine the previous search.
-3. `5 bedroom flat for rent in Mirpur` : if nothing matches, EstateAI says **sorry**, shows no wrong listings, and offers real alternatives with their count and lowest price (tap one to search it).
-4. `How do I contact a broker?`, `How do reviews work?` : answered from a built-in list of facts about the site.
-5. `Should I take a home loan?` : EstateAI refuses legal or financial advice.
-6. `New search` (button) or `start over` : clears the filters.
-
-**EstateAI v2 (smarter and honest).** More things to try:
-
-7. `flat for rent in Sylhet` (a place with no listings): "Sorry, EstateHub does not have any listings in Sylhet" plus the places that do have listings. It never silently searches everywhere.
-8. `average rent in Mirpur`, `how many flats are there`, `which areas do you have?` : answered with real numbers from the database (lowest, average, highest, counts). Small samples are flagged and it says the numbers are from EstateHub only.
-9. `best brokers in Uttara` : verified brokers with listings there, best rated first, with profile links. If none, it says sorry and shows the top brokers overall.
-10. `5 katha land in Savar`, `convert 5 katha to sqft`, `what is a decimal?` : katha, bigha, decimal and acre are converted (1 katha = 720 sq ft is assumed and stated).
-11. Typos and Banglish work: `Uttora`, `Chittagong`, `mirpur e flat bhara 20k`, `ফ্ল্যাট ভাড়া`.
-12. EstateHub questions: `what is EstateHub?`, `is it free?`, `how many photos can I upload?`, `why is my listing not showing?`, `who can read my messages?`, `how do I report a listing?`, `forgot password`, and more.
-13. Anything unrelated (`tell me a joke`) gets an honest "Sorry, I did not understand that" with what it can help with.
-
-### How EstateAI works (good for your defense)
-
-1. **Understand** the sentence: `services/ai/nlp.js` (rules: words like *rent*, *flat*, *under*, amounts in *lakh/crore/k*, and place names that really exist in the database).
-2. **Optional smart mode:** if `LLM_API_KEY` is set, a language model also reads the sentence and returns filters as JSON (`services/ai/llmClient.js`). Rules win where they found a value; the model only fills gaps.
-3. **Check:** every filter, from the rules, the model or the browser, goes through `sanitizeFilters()` (`services/ai/filters.js`). Unknown places, impossible numbers and strange values are dropped.
-4. **Check places:** `services/ai/places.js` forgives small typos and knows well-known Bangladeshi places, so a place that is not in our listings gets an honest "sorry" instead of a silent wide search.
-5. **Search or look up real data:** the normal property search runs (parameterized SQL, **approved and available listings only**). Price statistics, area counts and broker ratings come from read-only queries in `services/ai/insights.js` that reuse the same rules.
-6. **Answer:** the reply text is written by our own templates from the real result. Site questions are answered from `services/ai/knowledge.js`, unit questions by `services/ai/units.js`.
-
-So EstateAI cannot invent a property, a price or a broker. The model never sees users, messages, phone numbers, emails or addresses, and it never writes the answer.
-
-### Turning smart mode on (optional)
-
-Without a key everything works in **basic mode** (free, offline). To use a language model, edit `server/.env`:
-
-```
-LLM_API_KEY=your-key-here
-# optional: LLM_PROVIDER=anthropic (default) or openai (any OpenAI-compatible API)
-# optional: LLM_MODEL=...   LLM_BASE_URL=...   LLM_TIMEOUT_MS=8000
-```
-
-Restart the server. The assistant page shows which mode is active. If the model is slow, offline or returns rubbish, EstateAI falls back to basic mode automatically. **Privacy:** in smart mode the text typed in the chat is sent to the AI provider, and the page says so. Chats are never stored. Never put the key in the client code or commit `.env`.
-
-### Tests
-
-`node --test tests/ai.unit.test.js` (no database, no internet) checks the parser, Banglish and typo handling, katha conversion, the sorry and alternatives logic, statistics, brokers, the knowledge base, the filter cleaning, both LLM request formats, every failure path and the follow-up logic. `npm test` (needs MySQL) also runs `tests/ai.test.js`, which proves that only approved, available listings are returned and nothing private leaks.
-
-## Try Phase 6 (admin, moderation, reports)
-
-**No database changes** and **no new packages**. Restart both servers.
-
-1. Log in as `admin@gmail.com` / `Demo@12345`. The account menu shows **Admin dashboard**; `/admin` has counters and recent activity.
-2. As `broker1@gmail.com` add a listing, then as admin open **Listings**, filter *pending* and **Approve** it (or **Reject** with a reason; the broker gets a bell notification and an email if SMTP is on).
-3. **Brokers:** verify or reject a broker. Only verified brokers can be messaged or reviewed.
-4. **Users:** suspend `client2@gmail.com`. Their open session stops working at once and login returns 403. Activate them again. You cannot suspend yourself or another admin.
-5. As `client1@gmail.com` open a listing and click **Report this listing** (also available on comments, reviews and broker pages). Reports need 10-500 characters, you cannot report your own content, and a duplicate open report is refused.
-6. As admin open **Reports**, click the link to the item, hide it in **Comments & reviews** if needed, then **Mark resolved** or **Dismiss**.
-7. Hidden comments and reviews disappear from public pages, the author cannot edit them, and the author is told (without repeating their text).
-8. **Audit log** lists every admin action, including each time an admin opens a private conversation (read-only).
-
-### Security notes (Phase 6)
-
-- Every `/api/admin/*` route is behind `requireAuth` + `requireRole('admin')` on the server. Hiding menu links is only cosmetic.
-- Admin actions use fixed, validated values (zod), parameterized SQL, and write to `audit_logs` through `services/auditService.js`.
-- The reporter's name is shown to admins only. Notifications and emails never contain comment, review or message text.
-
-### Tests
-
-`npm test` (needs MySQL) runs `tests/admin.test.js`: 401/403 for non-admins on every admin route, approve/reject with audit rows, broker verification, hide/unhide, suspension, and the full report flow. `node --test tests/admin.unit.test.js` runs the database-free validation checks.
-
-### Optional: Docker
-
-```
-copy .env.docker.example .env        (then edit the two values)
-docker compose up --build
-docker compose exec server npm run db:init      (first time only: tables + demo data)
-```
-
-Open http://localhost:8080. Files: `docker-compose.yml`, `server/Dockerfile`, `client/Dockerfile`, `client/nginx.conf`, `.dockerignore`. This is for demos, not a hardened production setup.
-
-## Deploy on Vercel (real hosting)
-
-This copy is ready for Vercel: the React app is served as static files and the Express API runs as one serverless function (`api/index.js`). Full step-by-step guide: **`docs/vercel-deploy.md`**. Short version:
-
-1. Create a cloud MySQL database and a Vercel Blob store (photos).
-2. Push the project to GitHub and import it in Vercel.
-3. Add the environment variables from `server/.env.example` in the Vercel dashboard.
-4. From your PC run `npm run db:init:prod` and `npm run create-admin` (inside `server`) against the cloud database. **Never run `npm run db:init` against it**: that command drops the tables and adds demo data.
-
-What changed for hosting: photos go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set (local `uploads/` is still used on your PC), photos are uploaded one at a time with a 4 MB limit, database SSL (`DB_SSL=true`), emails finish before the function sleeps, and `bcryptjs` replaces `bcrypt`.
-
-## Design decisions (Phase 3)
-
-- **Orbit math:** each card sits on an ellipse (`x = cos(a)·rx`, `y = sin(a)·ry`). One animation loop updates only `transform` and `opacity`, so the page never reflows. See the comment at the top of `PropertyOrbit.jsx`: it is written to be explained in a defense.
-- **Readable text:** a circle around a block of text always crosses its corners, so cards pass *behind* the headline and search form and fade in proportion to how much of the card is covered.
-- **Accessibility:** orbit cards are real links in a list, hover and focus behave the same, there is a visible pause button, and reduced-motion users get a static carousel.
-- **Honest content:** counts, ratings and "popular locations" come from the database. Demo listings and sample reviews are labelled. The EstateAI section on the homepage shows an example conversation and links to the real assistant.
-- **Initials avatars:** brokers without a photo show their initials, drawn locally (no third-party image service).
-- **Footer:** contact email and social links are placeholders. Edit the `CONTACT` and `SOCIAL_LINKS` constants at the top of `client/src/components/Footer.jsx`.
-- **Navbar:** "AI Assistant" links to the EstateAI page (Phase 5).
-
-## Design decisions (Phase 2)
-
-- **Auth:** JWT in an HTTP-only cookie. The user is re-loaded from MySQL on every request, so suspending a user takes effect immediately.
-- **Admins** cannot be registered through the API. Promote a user in MySQL: `UPDATE users SET role='admin' WHERE email='...';`
 - **Re-approval:** editing title, description, type, purpose, price, size, rooms, city or area of an approved listing sends it back to *pending*. Changing only availability or the private address does not.
-- **Nav links:** "Find a Broker" and "AI Assistant" are added when those pages exist (Phases 3 and 5), so there are no dead links.
-- **Keyword search** uses `LIKE` on title, description, area and city (simple and predictable for a student project).
+- **Orbit:** each card sits on an ellipse (`x = cos(a)·rx`, `y = sin(a)·ry`), and one animation loop updates only `transform` and `opacity`. Cards pass behind the headline and fade where they overlap text. Hover or focus pauses the orbit, and a Pause button is provided. Screens narrower than 1200px and users with *Reduce motion* get a scrollable carousel. The listings shown are shuffled on every page load.
+- **Tab titles:** `TitleManager` holds one list of page titles; property and broker pages set the name once their data loads (`useDocumentTitle`).
+- **Honest content:** counts, ratings and popular locations come from the database, and demo data is labelled.
+- **Polling, not WebSockets:** chat refreshes every few seconds while the tab is visible, which fits serverless hosting.
+- **Keyword search** uses `LIKE` on title, description, area and city.
 
-## Phase checklist
+## Limitations
 
-- [x] Phase 1 – Setup, schema, skeleton
-- [x] Phase 2 – Auth, roles, property CRUD, search, details
-- [x] Phase 3 – Homepage + circular property orbit
-- [x] Phase 4 – Comments, messaging, favorites, reviews, email
-- [x] Phase 5 – EstateAI assistant
-- [x] Phase 6 – Admin dashboard, moderation, reports, tests, docs, Docker
+- No online payment, no WebSocket chat, no map search, no email verification at registration.
+- Gmail SMTP is fine for a demo but has sending limits; a real product should use a mail service with its own domain.
+- EstateAI is rule-based by default; the live site does not use an LLM unless `LLM_API_KEY` is set.
+- Login tokens last 7 days with no refresh flow. Photo upload is one file per request (4 MB) because of the serverless body limit.
+- Link previews on social media and search engines show only "EstateHub", because the title is set by JavaScript.
+- The footer's contact email and social links are placeholders (`CONTACT` and `SOCIAL_LINKS` in `client/src/components/Footer.jsx`).
+
+## Project history
+
+- [x] Phase 1: setup, schema, skeleton
+- [x] Phase 2: auth, roles, property CRUD, search, details
+- [x] Phase 3: home page and circular property orbit
+- [x] Phase 4: comments, messaging, favorites, reviews, notifications, email
+- [x] Phase 5: EstateAI (v2: honest, Banglish, statistics, brokers, units)
+- [x] Phase 6: admin dashboard, moderation, reports, audit log, tests, Docker
+- [x] Deployment: Vercel + Railway + Vercel Blob
+- [x] Welcome email, forgot password, Continue with Google, admin test email
+- [x] Show/hide password, favicon, page-based tab titles, random orbit listings
