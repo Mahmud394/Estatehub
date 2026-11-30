@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Building2, Home as HomeIcon, Trees, Store, ShieldCheck, LayoutList, SlidersHorizontal,
@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useOrbitMode, OrbitRing, OrbitCarousel } from '../components/PropertyOrbit.jsx';
+import { useOrbitMode, OrbitRing, OrbitStage, OrbitCarousel } from '../components/PropertyOrbit.jsx';
 import PropertySearchBar from '../components/PropertySearchBar.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
 import BrokerCard from '../components/BrokerCard.jsx';
@@ -42,19 +42,30 @@ const TYPES = [
 
 const eyebrow = 'text-xs font-semibold uppercase tracking-[0.2em]';
 
+// Fisher-Yates shuffle on a copy. Used so the hero orbit shows different listings on every visit.
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 export default function Home() {
   const mode = useOrbitMode();
   const orbit = mode === 'orbit';
   const contentRef = useRef(null); // the headline + search block that orbiting cards must not cover
   const { user } = useAuth();
-  const props = useApi('/properties?limit=12');
+  const props = useApi('/properties?limit=24');
   const locations = useApi('/properties/locations');
   const stats = useApi('/public/stats');
   const brokers = useApi('/brokers?limit=4');
   const reviews = useApi('/public/reviews/recent?limit=3');
 
   const items = props.data?.items || [];
-  const orbitItems = items.slice(0, 7);
+  // Shuffled once per page load (useMemo), so the orbit changes on every refresh but never jumps while you watch it.
+  const orbitItems = useMemo(() => shuffled(items).slice(0, 7), [props.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const featured = items.slice(0, 6);
   const s = stats.data;
 
@@ -89,7 +100,8 @@ export default function Home() {
           </div>
         </div>
 
-        {!orbit && orbitItems.length > 0 && <OrbitCarousel properties={orbitItems} />}
+        {mode === 'compact' && orbitItems.length > 0 && <OrbitStage properties={orbitItems} />}
+        {mode === 'carousel' && orbitItems.length > 0 && <OrbitCarousel properties={orbitItems} />}
         {props.error && <div className="relative z-10 mx-auto max-w-xl px-4 pb-10"><ErrorMessage message={props.error} onRetry={props.reload} /></div>}
       </section>
 
