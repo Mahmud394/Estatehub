@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { Link, useParams } from 'react-router-dom';
 import { BadgeCheck, MapPin } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
@@ -12,6 +13,7 @@ import { LoadingSpinner, EmptyState, ErrorMessage } from '../components/StateVie
 export default function BrokerPublicProfile() {
   const { id } = useParams();
   const { data: b, error, loading, reload } = useApi(`/brokers/${id}`);
+  useDocumentTitle(b?.name); // tab shows the broker's name once it has loaded
 
   if (loading) return <LoadingSpinner />;
   if (error) {
