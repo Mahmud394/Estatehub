@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 // "Continue with Google". Renders nothing unless VITE_GOOGLE_CLIENT_ID is set (so the site works without it).
 // Google's own script draws the button and hands us an ID token, which the server verifies.
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-const SRC = 'https://accounts.google.com/gsi/client';
+const SRC = 'https://accounts.google.com/gsi/client?hl=en'; // hl=en: always English text
 
 function loadScript() {
   if (window.google?.accounts?.id) return Promise.resolve();
