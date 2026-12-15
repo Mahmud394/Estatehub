@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS estatehub CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE estatehub;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
+DROP TABLE IF EXISTS subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
   conversations, comments, property_images, properties, broker_profiles, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -227,4 +227,29 @@ CREATE TABLE password_resets (
   CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   UNIQUE KEY uq_reset_token (token_hash),
   INDEX idx_reset_user (user_id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- subscriptions: broker Premium plans. A broker with no active row is on the Free plan.
+-- status: pending (waiting for an admin to check the payment), active, rejected, cancelled.
+-- An active row is Premium only while starts_at <= now < ends_at, so plans expire by themselves.
+-- ---------------------------------------------------------------
+CREATE TABLE subscriptions (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id        INT UNSIGNED NOT NULL,
+  period         ENUM('monthly','yearly') NOT NULL,
+  amount         DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency       CHAR(3) NOT NULL DEFAULT 'BDT',
+  status         ENUM('pending','active','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  payment_method ENUM('manual','sandbox','admin') NOT NULL DEFAULT 'manual',
+  payment_ref    VARCHAR(80) NULL,            -- bKash/Nagad transaction ID
+  starts_at      DATETIME NULL,
+  ends_at        DATETIME NULL,
+  decided_by     INT UNSIGNED NULL,
+  decided_at     DATETIME NULL,
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_sub_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sub_admin FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_sub_user (user_id, status, ends_at),
+  INDEX idx_sub_status (status, created_at)
 ) ENGINE=InnoDB;

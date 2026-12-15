@@ -187,6 +187,59 @@ Log in as an admin and open `/admin`:
 
 All `/api/admin/*` routes are behind `requireAuth` + `requireRole('admin')` on the server.
 
+# V1: Broker subscription (Free / Premium)
+
+Free brokers can have 5 live listings. Premium brokers (monthly or yearly) have unlimited listings.
+A Premium plan expires by itself, nothing needs to run in the background.
+
+## Files (new = N, changed = C). Copy them into your project at the same path.
+
+### Database
+- N `database/migration_v1_subscriptions.sql`  run this once on your Railway database
+- C `database/schema.sql`  adds the `subscriptions` table (for fresh installs)
+
+### Server
+- N `server/src/services/subscriptionService.js`  plan rules, Premium check, activation
+- N `server/src/controllers/subscriptionController.js`  broker: plans, my plan, request Premium
+- N `server/src/controllers/adminSubscriptionController.js`  admin: list, approve, reject, cancel, grant
+- N `server/src/routes/subscriptions.js`
+- N `server/src/validators/subscriptionSchemas.js`
+- C `server/src/routes/index.js`  mounts `/api/subscriptions`
+- C `server/src/routes/admin.js`  adds the admin plan routes
+- C `server/src/controllers/propertyController.js`  Free listing limit check in `create`
+- C `server/src/config/env.js`  new `billing` settings
+
+### Client
+- N `client/src/pages/broker/BrokerPlan.jsx`  "My plan" page (compare plans, request Premium, history)
+- N `client/src/pages/admin/AdminSubscriptions.jsx`  admin "Plans" tab
+- C `client/src/pages/broker/BrokerDashboard.jsx`  plan banner, "Upgrade to add more" when the limit is reached
+- C `client/src/App.jsx`  routes `/broker/plan` and `/admin/subscriptions`
+- C `client/src/components/Navbar.jsx`  "My plan" link for brokers
+- C `client/src/components/TitleManager.jsx`  tab titles for the 2 new pages
+- C `client/src/components/AdminBits.jsx`  grey pill colour for cancelled
+- C `client/src/pages/admin/AdminLayout.jsx`  "Plans" tab
+
+### Tests
+- N `server/tests/subscription.unit.test.js`  6 tests, no database needed (ran here: pass)
+- N `server/tests/subscription.test.js`  8 integration tests, need MySQL and the migration
+
+## Steps
+1. Copy the files. Run `database/migration_v1_subscriptions.sql` on the database (Railway > MySQL > Data > Query).
+2. Optional Vercel environment variables (all have defaults):
+   - `PAYMENT_MODE`  `manual` (default) or `sandbox`
+   - `PAYMENT_NUMBER`  your bKash/Nagad number shown to brokers
+   - `FREE_LISTING_LIMIT` (5), `PREMIUM_MONTHLY_PRICE` (999), `PREMIUM_YEARLY_PRICE` (9990)
+3. `git add`, `git commit`, `git push`. Vercel redeploys.
+4. Test locally: `cd server`, `npm test`.
+
+## How it works
+- `manual` mode: broker sends bKash/Nagad money and enters the transaction ID. An admin checks it in Admin > Plans and presses Approve.
+- `sandbox` mode: Premium turns on instantly with no money. Use it only for a demo or presentation, then switch back to `manual`.
+- Admin can also give Premium directly (Admin > Plans > "Give Premium to broker"), cancel a plan, or reject a request.
+- If a plan is bought while one is still active, the new period starts after the current one ends.
+- Rejected listings do not count toward the Free limit. When Premium ends, existing listings stay online.
+
+
 ## Deploy on Vercel + Railway
 
 The React app is served as static files and the Express API runs as one serverless function (`api/index.js`). Full guide: [`docs/vercel-deploy.md`](docs/vercel-deploy.md).

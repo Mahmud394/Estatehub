@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Eye } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, Crown } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Stars from '../../components/Stars.jsx';
 import ConfirmationDialog from '../../components/ConfirmationDialog.jsx';
 import { LoadingSpinner, EmptyState, ErrorMessage } from '../../components/StateViews.jsx';
-import { formatPrice, CATEGORY_LABELS } from '../../utils/format.js';
+import { formatPrice, CATEGORY_LABELS, formatDate } from '../../utils/format.js';
 
 const APPROVAL_STYLES = {
   approved: 'bg-green-100 text-green-800',
@@ -21,11 +21,13 @@ export default function BrokerDashboard() {
   const [notice, setNotice] = useState('');
   const [unread, setUnread] = useState(null);
   const [rating, setRating] = useState(null);
+  const [plan, setPlan] = useState(null);
 
   // Unread messages + public rating. (Comments are not counted here: opening that page clears bell entries.)
   useEffect(() => {
     api('/conversations').then((d) => setUnread(d.unreadTotal)).catch(() => {});
     api(`/brokers/${user.id}`).then(setRating).catch(() => {}); // only exists once the broker is verified
+    api('/subscriptions/me').then(setPlan).catch(() => {});
   }, [user.id]);
 
   const load = useCallback(() => {
@@ -49,6 +51,7 @@ export default function BrokerDashboard() {
 
   const items = state.items || [];
   const count = (status) => items.filter((p) => p.approvalStatus === status).length;
+  const atLimit = plan && plan.listingLimit !== null && plan.listingsUsed >= plan.listingLimit;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -59,9 +62,15 @@ export default function BrokerDashboard() {
         </div>
         <div className="flex gap-3">
           <Link to="/broker/profile" className="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-white">Profile settings</Link>
-          <Link to="/broker/properties/new" className="flex items-center gap-1 rounded bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest/90">
-            <Plus className="h-4 w-4" aria-hidden="true" /> Add property
-          </Link>
+          {atLimit ? (
+            <Link to="/broker/plan" className="flex items-center gap-1 rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+              <Crown className="h-4 w-4" aria-hidden="true" /> Upgrade to add more
+            </Link>
+          ) : (
+            <Link to="/broker/properties/new" className="flex items-center gap-1 rounded bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest/90">
+              <Plus className="h-4 w-4" aria-hidden="true" /> Add property
+            </Link>
+          )}
         </div>
       </div>
 
@@ -69,6 +78,18 @@ export default function BrokerDashboard() {
         <p role="status" className="mt-6 rounded bg-amber-50 p-3 text-sm text-amber-900">
           Your broker account is <strong>{brokerProfile.verificationStatus}</strong>. An admin will verify it. You can still prepare listings.
         </p>
+      )}
+      {plan && (
+        <Link to="/broker/plan" className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded border border-gray-200 bg-white p-3 text-sm hover:border-forest">
+          <span className="flex items-center gap-2">
+            <Crown className={`h-4 w-4 ${plan.plan === 'premium' ? 'text-amber-600' : 'text-gray-400'}`} aria-hidden="true" />
+            <strong>{plan.plan === 'premium' ? 'Premium plan' : 'Free plan'}</strong>
+            {plan.plan === 'premium'
+              ? <span className="text-gray-600">until {formatDate(plan.expiresAt)}, unlimited listings</span>
+              : <span className="text-gray-600">{plan.listingsUsed} of {plan.listingLimit} listings used</span>}
+          </span>
+          <span className="text-forest underline">{plan.plan === 'premium' ? 'Manage plan' : 'See Premium'}</span>
+        </Link>
       )}
       {notice && <p role="status" className="mt-4 rounded bg-green-50 p-3 text-sm text-green-900">{notice}</p>}
 

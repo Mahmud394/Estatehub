@@ -17,6 +17,7 @@ import BrokerDashboard from './pages/broker/BrokerDashboard.jsx';
 import PropertyForm from './pages/broker/PropertyForm.jsx';
 import BrokerProfile from './pages/broker/BrokerProfile.jsx';
 import BrokerComments from './pages/broker/BrokerComments.jsx';
+import BrokerPlan from './pages/broker/BrokerPlan.jsx';
 import Messages from './pages/Messages.jsx';
 import Assistant from './pages/Assistant.jsx';
 import Favorites from './pages/Favorites.jsx';
@@ -29,6 +30,7 @@ import AdminUsers from './pages/admin/AdminUsers.jsx';
 import AdminModeration from './pages/admin/AdminModeration.jsx';
 import AdminReports from './pages/admin/AdminReports.jsx';
 import AdminAudit from './pages/admin/AdminAudit.jsx';
+import AdminSubscriptions from './pages/admin/AdminSubscriptions.jsx';
 
 const client = (el) => <ProtectedRoute roles={['client']}>{el}</ProtectedRoute>;
 const broker = (el) => <ProtectedRoute roles={['broker']}>{el}</ProtectedRoute>;
@@ -60,6 +62,7 @@ export default function App() {
         <Route path="/broker/messages" element={broker(<Messages basePath="/broker/messages" />)} />
         <Route path="/broker/messages/:id" element={broker(<Messages basePath="/broker/messages" />)} />
         <Route path="/broker/comments" element={broker(<BrokerComments />)} />
+        <Route path="/broker/plan" element={broker(<BrokerPlan />)} />
 
         <Route path="/favorites" element={client(<Favorites />)} />
         <Route path="/messages" element={client(<Messages basePath="/messages" />)} />
@@ -73,6 +76,7 @@ export default function App() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="reports" element={<AdminReports />} />
+          <Route path="subscriptions" element={<AdminSubscriptions />} />
           <Route path="audit" element={<AdminAudit />} />
         </Route>
 

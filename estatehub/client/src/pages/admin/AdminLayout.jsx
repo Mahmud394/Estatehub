@@ -4,6 +4,7 @@ const TABS = [
   { to: '/admin', label: 'Overview', end: true },
   { to: '/admin/listings', label: 'Listings' },
   { to: '/admin/brokers', label: 'Brokers' },
+  { to: '/admin/subscriptions', label: 'Plans' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/moderation', label: 'Comments & reviews' },
   { to: '/admin/reports', label: 'Reports' },
