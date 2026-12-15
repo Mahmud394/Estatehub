@@ -29,6 +29,7 @@ router.post('/subscriptions/:id(\\d+)/approve', sc.approve);
 router.post('/subscriptions/:id(\\d+)/reject', validate(ss.reasonBody), sc.reject);
 router.post('/subscriptions/:id(\\d+)/cancel', sc.cancel);
 router.post('/brokers/:id(\\d+)/grant-plan', validate(ss.grantBody), sc.grant);
+router.post('/clients/:id(\\d+)/grant-plan', validate(ss.grantBody), sc.grantClient);
 
 router.get('/featured', validate(fs.adminFeaturedQuery, 'query'), fc.list);
 router.post('/featured/:id(\\d+)/approve', fc.approve);

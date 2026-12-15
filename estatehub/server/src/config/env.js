@@ -35,6 +35,13 @@ const env = {
     yearlyPrice: Number(process.env.PREMIUM_YEARLY_PRICE) || 9990,
     payNumber: process.env.PAYMENT_NUMBER || '', // bKash / Nagad number shown to brokers in manual mode
   },
+  // Premium for clients (buyers and renters): more saved searches and alerts for new listings. Prices in BDT.
+  clientPlan: {
+    monthlyPrice: Number(process.env.CLIENT_PREMIUM_MONTHLY) || 199,
+    yearlyPrice: Number(process.env.CLIENT_PREMIUM_YEARLY) || 1990,
+    freeSavedSearches: Number(process.env.FREE_SAVED_SEARCHES) || 2,
+    premiumSavedSearches: Number(process.env.PREMIUM_SAVED_SEARCHES) || 20,
+  },
   // Trusted broker badge (paid extra check, valid 12 months). Price in BDT.
   trusted: { price: Number(process.env.TRUSTED_PRICE) || 1500, months: 12 },
   // Featured listings (paid placement at the top of search). Prices in BDT.

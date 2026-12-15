@@ -3,6 +3,7 @@ const { query } = require('../config/db');
 const { ok, AppError } = require('../utils/response');
 const { publicName } = require('../utils/names');
 const notifications = require('../services/notificationService');
+const savedSearches = require('../services/savedSearchService');
 const mail = require('../services/mailService');
 const audit = require('../services/auditService');
 
@@ -83,6 +84,8 @@ async function setApproval(req, res, next, approved) {
     emailUser(p.broker_id, approved ? 'Your listing was approved' : 'Your listing needs changes',
       approved ? 'An administrator approved your listing. It is now public.' : 'An administrator reviewed your listing and asked for changes.',
       '/broker/listings', 'Open your listings', p.title);
+    // Premium clients with a matching saved search are told about the new listing (never throws).
+    if (approved) await savedSearches.alertMatches(p.id);
     return ok(res, { id: p.id, approvalStatus: approved ? 'approved' : 'rejected' }, approved ? 'Listing approved.' : 'Listing rejected.');
   } catch (err) { next(err); }
 }

@@ -7,12 +7,18 @@ export default function AdminSubscriptions() {
   const [status, setStatus] = useState('pending');
   const [brokerId, setBrokerId] = useState('');
   const [grantPeriod, setGrantPeriod] = useState('monthly');
+  const [clientId, setClientId] = useState('');
   const list = usePagedAdmin('/admin/subscriptions', { status });
   const { run, banner } = useAction(list.reload);
 
   const grant = async (e) => {
     e.preventDefault();
     if (await run(`/admin/brokers/${Number(brokerId)}/grant-plan`, 'POST', { period: grantPeriod }, 'Premium granted.')) setBrokerId('');
+  };
+
+  const grantClient = async (e) => {
+    e.preventDefault();
+    if (await run(`/admin/clients/${Number(clientId)}/grant-plan`, 'POST', { period: grantPeriod }, 'Premium granted.')) setClientId('');
   };
 
   return (
@@ -34,6 +40,15 @@ export default function AdminSubscriptions() {
         <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Grant</button>
       </form>
 
+      <form onSubmit={grantClient} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-4">
+        <div>
+          <label htmlFor="cid" className="mb-1 block text-sm font-medium">Give Premium to client (user ID)</label>
+          <input id="cid" type="number" min="1" required value={clientId} onChange={(e) => setClientId(e.target.value)} className="w-32 rounded border border-gray-300 px-3 py-1.5 text-sm" />
+        </div>
+        <span className="pb-2 text-sm text-gray-500">uses the period chosen above</span>
+        <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Grant</button>
+      </form>
+
       <ListFrame list={list} emptyTitle="No plan requests here">
         {(items) => (
           <ul className="space-y-3">
@@ -41,7 +56,7 @@ export default function AdminSubscriptions() {
               <li key={s.id} className="rounded border border-gray-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold">{s.fullName} <span className="font-normal text-gray-500">(ID {s.userId})</span></p>
+                    <p className="font-semibold">{s.fullName} <span className="font-normal text-gray-500">(ID {s.userId}, {s.role})</span></p>
                     <p className="text-sm text-gray-600">{s.email}</p>
                     <p className="text-sm text-gray-600">
                       <span className="capitalize">{s.period}</span> · ৳{Number(s.amount).toLocaleString('en-US')} · {s.paymentMethod}

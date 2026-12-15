@@ -18,6 +18,8 @@ const MENU = {
   client: [
     { to: '/messages', label: 'Messages' },
     { to: '/favorites', label: 'Saved properties' },
+    { to: '/saved-searches', label: 'Saved searches' },
+    { to: '/client/plan', label: 'Premium' },
     { to: '/account', label: 'My account' },
   ],
   broker: [

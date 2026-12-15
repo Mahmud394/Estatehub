@@ -374,6 +374,59 @@ The badge expires by itself. This version builds on V1 and V2. Install them firs
 - Limit: the admin checks the license number by phone or by looking it up. The site does not upload or store license documents.
 
 
+# V4: Premium for clients (saved searches and alerts)
+
+Clients (buyers and renters) get a Free and a Premium plan.
+- Free: 2 saved searches, no alerts.
+- Premium: 20 saved searches, plus an alert (bell notification and email with a link) when a NEW listing that matches a saved search is approved.
+Premium is paid and approved the same way as the broker plan in V1 and uses the same `subscriptions` table and the same Admin > Plans page.
+This version builds on V1, V2 and V3. Install them first.
+
+## Files (new = N, changed = C). Copy them into your project at the same path.
+
+### Database
+- N `database/migration_v4_saved_searches.sql`  run ONCE on Railway (creates `saved_searches` and `saved_search_alerts`)
+- C `database/schema.sql`  same tables, for fresh installs
+
+### Server
+- N `server/src/services/clientPlanService.js`  limits and prices for clients
+- N `server/src/services/savedSearchService.js`  matches a new listing against saved searches and sends alerts
+- N `server/src/controllers/savedSearchController.js`  list, save, rename or turn alerts on/off, delete
+- N `server/src/controllers/clientPlanController.js`  my plan, request Premium
+- N `server/src/routes/savedSearches.js`, `server/src/routes/clientPlan.js`
+- N `server/src/validators/savedSearchSchemas.js`
+- C `server/src/controllers/adminController.js`  after a listing is approved, alerts are sent (one added line)
+- C `server/src/controllers/adminSubscriptionController.js`  clients are sent to /client/plan, and admin can give a client Premium
+- C `server/src/routes/admin.js`, `server/src/routes/index.js`  new routes
+- C `server/src/config/env.js`  new `clientPlan` settings
+
+### Client
+- N `client/src/components/SaveSearchButton.jsx`  "Save this search" on the Properties page
+- N `client/src/pages/SavedSearches.jsx`  my saved searches, alert switch, delete
+- N `client/src/pages/ClientPlan.jsx`  Free vs Premium, request Premium, history
+- C `client/src/pages/Properties.jsx`  shows the save button
+- C `client/src/pages/admin/AdminSubscriptions.jsx`  shows broker or client, and a "Give Premium to client" box
+- C `client/src/App.jsx`, `client/src/components/Navbar.jsx`, `client/src/components/TitleManager.jsx`  routes, menu, tab titles
+
+### Tests
+- N `server/tests/clientplan.unit.test.js`  7 tests, no database needed
+- N `server/tests/clientplan.test.js`  8 integration tests, need MySQL and the migration
+
+## Steps
+1. Copy the files. Run `database/migration_v4_saved_searches.sql` on Railway once (it only adds tables, nothing is changed).
+2. Optional Vercel environment variables (defaults in brackets): `CLIENT_PREMIUM_MONTHLY` (199), `CLIENT_PREMIUM_YEARLY` (1990), `FREE_SAVED_SEARCHES` (2), `PREMIUM_SAVED_SEARCHES` (20). Payment uses `PAYMENT_MODE` and `PAYMENT_NUMBER` from V1.
+3. `git add`, `git commit`, `git push`.
+4. Test locally: `cd server`, `npm test`.
+
+## How it works
+- A client opens Properties, chooses filters, presses "Save this search". The saved filters are the same ones the search page uses.
+- Premium: "Alert me about new matches" switch on the Saved searches page.
+- When an admin approves a listing, the server checks it against every saved search with alerts on (Premium clients only), using the same query as the website search. Each client is told once per listing, even if the listing is approved again.
+- When Premium ends, saved searches stay and alerts pause by themselves.
+- Admin can give a client Premium directly (Admin > Plans).
+- Limit: alerts are checked when a listing is approved. A listing that is edited and re-approved does not alert again. One approval checks up to 1000 saved searches.
+
+
 ## Database scripts
 
 | Command (inside `server`) | What it does |
