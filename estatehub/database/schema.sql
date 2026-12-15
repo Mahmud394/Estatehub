@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS estatehub CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE estatehub;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
+DROP TABLE IF EXISTS feature_requests, subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
   conversations, comments, property_images, properties, broker_profiles, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -70,6 +70,7 @@ CREATE TABLE properties (
   rejection_reason    VARCHAR(500) NULL,
   availability_status ENUM('available','sold','rented','unavailable') NOT NULL DEFAULT 'available',
   is_demo             TINYINT(1) NOT NULL DEFAULT 0,   -- 1 = seed/demo content
+  featured_until      DATETIME NULL,                   -- paid placement: shown at the top of search until this time
   created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_property_broker FOREIGN KEY (broker_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -77,6 +78,7 @@ CREATE TABLE properties (
   INDEX idx_prop_location (city, area),
   INDEX idx_prop_price (price),
   INDEX idx_prop_broker (broker_id),
+  INDEX idx_prop_featured (featured_until),
   FULLTEXT INDEX ft_prop_search (title, description)
 ) ENGINE=InnoDB;
 
@@ -252,4 +254,31 @@ CREATE TABLE subscriptions (
   CONSTRAINT fk_sub_admin FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_sub_user (user_id, status, ends_at),
   INDEX idx_sub_status (status, created_at)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- feature_requests: a broker pays to pin one listing at the top of search for 7 or 30 days.
+-- When a request becomes active the listing's properties.featured_until is extended.
+-- ---------------------------------------------------------------
+CREATE TABLE feature_requests (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  property_id    INT UNSIGNED NOT NULL,
+  user_id        INT UNSIGNED NOT NULL,
+  period         ENUM('week','month') NOT NULL,
+  amount         DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency       CHAR(3) NOT NULL DEFAULT 'BDT',
+  status         ENUM('pending','active','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  payment_method ENUM('manual','sandbox','admin') NOT NULL DEFAULT 'manual',
+  payment_ref    VARCHAR(80) NULL,
+  starts_at      DATETIME NULL,
+  ends_at        DATETIME NULL,
+  decided_by     INT UNSIGNED NULL,
+  decided_at     DATETIME NULL,
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_feat_property FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE,
+  CONSTRAINT fk_feat_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_feat_admin FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_feat_property (property_id, status),
+  INDEX idx_feat_user (user_id, status),
+  INDEX idx_feat_status (status, created_at)
 ) ENGINE=InnoDB;

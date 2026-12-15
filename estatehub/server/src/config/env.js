@@ -35,6 +35,12 @@ const env = {
     yearlyPrice: Number(process.env.PREMIUM_YEARLY_PRICE) || 9990,
     payNumber: process.env.PAYMENT_NUMBER || '', // bKash / Nagad number shown to brokers in manual mode
   },
+  // Featured listings (paid placement at the top of search). Prices in BDT.
+  featured: {
+    weekPrice: Number(process.env.FEATURED_PRICE_WEEK) || 299,
+    monthPrice: Number(process.env.FEATURED_PRICE_MONTH) || 999,
+    maxSlots: Number(process.env.FEATURED_MAX_SLOTS) || 6, // how many listings can be featured at the same time
+  },
   // EstateAI. With no LLM_API_KEY the assistant uses its built-in rule-based mode (free, offline).
   // LLM_PROVIDER: 'anthropic' (default) or 'openai' (any OpenAI-compatible API).
   llm: (() => {
