@@ -1,4 +1,5 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import TrustedBadge from '../components/TrustedBadge.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BedDouble, Bath, Ruler, MapPin, Building } from 'lucide-react';
@@ -127,6 +128,7 @@ export default function PropertyDetails() {
                 <p className="font-semibold">{p.broker.name}</p>
                 {p.broker.companyName && <p className="text-sm text-gray-600">{p.broker.companyName}</p>}
                 {p.broker.verified && <p className="text-xs font-medium text-forest">Verified broker</p>}
+                {p.broker.trusted && <TrustedBadge className="mt-1" />}
               </div>
             </div>
             {p.broker.verified && <BrokerRating brokerId={p.broker.id} />}

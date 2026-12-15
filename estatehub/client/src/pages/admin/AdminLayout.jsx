@@ -6,6 +6,7 @@ const TABS = [
   { to: '/admin/brokers', label: 'Brokers' },
   { to: '/admin/subscriptions', label: 'Plans' },
   { to: '/admin/featured', label: 'Featured' },
+  { to: '/admin/trusted', label: 'Trusted' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/moderation', label: 'Comments & reviews' },
   { to: '/admin/reports', label: 'Reports' },

@@ -35,6 +35,8 @@ const env = {
     yearlyPrice: Number(process.env.PREMIUM_YEARLY_PRICE) || 9990,
     payNumber: process.env.PAYMENT_NUMBER || '', // bKash / Nagad number shown to brokers in manual mode
   },
+  // Trusted broker badge (paid extra check, valid 12 months). Price in BDT.
+  trusted: { price: Number(process.env.TRUSTED_PRICE) || 1500, months: 12 },
   // Featured listings (paid placement at the top of search). Prices in BDT.
   featured: {
     weekPrice: Number(process.env.FEATURED_PRICE_WEEK) || 299,

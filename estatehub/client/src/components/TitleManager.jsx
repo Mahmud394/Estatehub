@@ -34,6 +34,7 @@ const TITLES = [
   ['/broker/comments', 'Comments on my listings'],
   ['/broker/plan', 'My plan'],
   ['/broker/featured', 'Feature a listing'],
+  ['/broker/trusted', 'Trusted badge'],
   ['/admin', 'Admin dashboard'],
   ['/admin/listings', 'Admin: listings'],
   ['/admin/brokers', 'Admin: brokers'],
@@ -42,6 +43,7 @@ const TITLES = [
   ['/admin/reports', 'Admin: reports'],
   ['/admin/subscriptions', 'Admin: plans'],
   ['/admin/featured', 'Admin: featured listings'],
+  ['/admin/trusted', 'Admin: trusted badges'],
   ['/admin/audit', 'Admin: audit log'],
 ];
 

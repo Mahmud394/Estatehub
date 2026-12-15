@@ -7,6 +7,7 @@ const { publicName } = require('../utils/names');
 // Ratings and listing counts are computed from real rows, never invented.
 const BROKER_SELECT = `
   SELECT u.id, u.full_name, u.avatar_url, bp.company_name, bp.bio, bp.service_areas, bp.verification_status,
+    (bp.trusted_until IS NOT NULL AND bp.trusted_until > NOW()) AS is_trusted,
     (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.broker_id = u.id AND r.status = 'visible') AS avg_rating,
     (SELECT COUNT(*) FROM reviews r WHERE r.broker_id = u.id AND r.status = 'visible') AS review_count,
     (SELECT COUNT(*) FROM properties p WHERE p.broker_id = u.id
@@ -42,6 +43,7 @@ function brokerDto(r) {
     bio: r.bio,
     serviceAreas: r.service_areas ? r.service_areas.split(',').map((s) => s.trim()).filter(Boolean) : [],
     verified: r.verification_status === 'approved',
+    trusted: !!r.is_trusted,
     averageRating: r.avg_rating === null ? null : Number(r.avg_rating),
     reviewCount: Number(r.review_count),
     activeListings: Number(r.active_listings),

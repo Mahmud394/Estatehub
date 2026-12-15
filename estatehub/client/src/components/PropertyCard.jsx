@@ -4,6 +4,7 @@ import { formatPrice, formatSize, CATEGORY_LABELS } from '../utils/format.js';
 import Avatar from './Avatar.jsx';
 import { getPropertyCardImage } from '../utils/propertyImages.js';
 import FavoriteButton from './FavoriteButton.jsx';
+import TrustedBadge from './TrustedBadge.jsx';
 
 
 
@@ -51,6 +52,7 @@ export default function PropertyCard({ property: p }) {
         <div className="flex items-center gap-2">
           <Avatar name={p.broker.name} url={p.broker.avatarUrl} className="h-8 w-8 text-xs" />
           <span className="text-sm text-gray-700">{p.broker.name}</span>
+          {p.broker.trusted && <TrustedBadge />}
         </div>
         <Link to={`/properties/${p.id}`} className="text-sm font-semibold text-forest hover:text-gold">
           View Details

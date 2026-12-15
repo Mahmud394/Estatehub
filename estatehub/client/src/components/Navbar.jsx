@@ -26,6 +26,7 @@ const MENU = {
     { to: '/broker/comments', label: 'Comments' },
     { to: '/broker/plan', label: 'My plan' },
     { to: '/broker/featured', label: 'Feature a listing' },
+    { to: '/broker/trusted', label: 'Trusted badge' },
     { to: '/broker/profile', label: 'Profile settings' },
   ],
   admin: [

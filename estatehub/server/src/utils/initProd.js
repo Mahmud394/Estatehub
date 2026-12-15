@@ -29,6 +29,12 @@ async function main() {
     await conn.query('ALTER TABLE properties ADD INDEX idx_prop_featured (featured_until)');
     console.log('Added properties.featured_until (needed for featured listings).');
   }
+  // V3: add broker_profiles.trusted_until if it is missing (safe to repeat).
+  const [tcol] = await conn.query("SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = 'broker_profiles' AND column_name = 'trusted_until'", [env.db.database]);
+  if (!tcol.length) {
+    await conn.query('ALTER TABLE broker_profiles ADD COLUMN trusted_until DATETIME NULL AFTER verified_at');
+    console.log('Added broker_profiles.trusted_until (needed for the Trusted Broker badge).');
+  }
   const [rows] = await conn.query('SHOW TABLES');
   console.log(`Done. ${rows.length} tables exist in "${env.db.database}". No demo data was added.`);
   console.log('Next: npm run create-admin');

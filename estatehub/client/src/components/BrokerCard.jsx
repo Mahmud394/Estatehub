@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, MapPin } from 'lucide-react';
 import Stars from './Stars.jsx';
 import Avatar from './Avatar.jsx';
+import TrustedBadge from './TrustedBadge.jsx';
 
 export default function BrokerCard({ broker: b }) {
   return (
@@ -10,6 +11,7 @@ export default function BrokerCard({ broker: b }) {
         <Avatar name={b.name} url={b.avatarUrl} className="h-16 w-16 text-xl" />
         <div className="min-w-0">
           <h3 className="truncate font-sans text-base font-semibold">{b.name}</h3>
+          {b.trusted && <TrustedBadge className="mt-0.5" />}
           {b.companyName && <p className="truncate text-sm text-gray-600">{b.companyName}</p>}
           {b.verified && (
             <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-forest">
