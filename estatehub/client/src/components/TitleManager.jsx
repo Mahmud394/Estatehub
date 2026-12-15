@@ -22,6 +22,8 @@ const TITLES = [
   ['/forgot-password', 'Forgot password'],
   ['/reset-password', 'Reset password'],
   ['/favorites', 'My favorites'],
+  ['/saved-searches', 'Saved searches'],
+  ['/client/plan', 'Premium plan'],
   ['/messages', 'Messages'],
   ['/messages/:id', 'Messages'],
   ['/account', 'My account'],

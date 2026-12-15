@@ -18,6 +18,8 @@ import PropertyForm from './pages/broker/PropertyForm.jsx';
 import BrokerProfile from './pages/broker/BrokerProfile.jsx';
 import BrokerComments from './pages/broker/BrokerComments.jsx';
 import BrokerPlan from './pages/broker/BrokerPlan.jsx';
+import SavedSearches from './pages/SavedSearches.jsx';
+import ClientPlan from './pages/ClientPlan.jsx';
 import BrokerFeatured from './pages/broker/BrokerFeatured.jsx';
 import BrokerTrusted from './pages/broker/BrokerTrusted.jsx';
 import Messages from './pages/Messages.jsx';
@@ -71,6 +73,8 @@ export default function App() {
         <Route path="/broker/trusted" element={broker(<BrokerTrusted />)} />
 
         <Route path="/favorites" element={client(<Favorites />)} />
+        <Route path="/saved-searches" element={client(<SavedSearches />)} />
+        <Route path="/client/plan" element={client(<ClientPlan />)} />
         <Route path="/messages" element={client(<Messages basePath="/messages" />)} />
         <Route path="/messages/:id" element={client(<Messages basePath="/messages" />)} />
         <Route path="/account" element={client(<Account />)} />

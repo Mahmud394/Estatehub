@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS estatehub CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE estatehub;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS trust_requests, feature_requests, subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
+DROP TABLE IF EXISTS saved_search_alerts, saved_searches, trust_requests, feature_requests, subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
   conversations, comments, property_images, properties, broker_profiles, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -312,4 +312,31 @@ CREATE TABLE trust_requests (
   CONSTRAINT fk_trust_admin FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_trust_user (user_id, status),
   INDEX idx_trust_status (status, created_at)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- saved_searches: a client saves a set of search filters (Free: a few, Premium: many).
+-- alert_enabled = 1 (Premium only) means "tell me when a NEW listing matches".
+-- filters holds the same keys as the /properties search (city, area, category, purpose, minPrice ...) as JSON text.
+-- saved_search_alerts remembers which listing already triggered an alert, so nobody is told twice.
+-- ---------------------------------------------------------------
+CREATE TABLE saved_searches (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id       INT UNSIGNED NOT NULL,
+  name          VARCHAR(80) NOT NULL,
+  filters       TEXT NOT NULL,
+  alert_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ss_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_ss_user (user_id),
+  INDEX idx_ss_alert (alert_enabled)
+) ENGINE=InnoDB;
+
+CREATE TABLE saved_search_alerts (
+  search_id   INT UNSIGNED NOT NULL,
+  property_id INT UNSIGNED NOT NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (search_id, property_id),
+  CONSTRAINT fk_ssa_search FOREIGN KEY (search_id) REFERENCES saved_searches(id) ON DELETE CASCADE,
+  CONSTRAINT fk_ssa_property FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

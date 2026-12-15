@@ -5,6 +5,7 @@ import PropertyCard from '../components/PropertyCard.jsx';
 import PropertyFilters from '../components/PropertyFilters.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { LoadingSpinner, EmptyState, ErrorMessage } from '../components/StateViews.jsx';
+import SaveSearchButton from '../components/SaveSearchButton.jsx';
 
 const FILTER_KEYS = ['q', 'city', 'area', 'category', 'purpose', 'minPrice', 'maxPrice', 'minSize', 'maxSize', 'bedrooms'];
 
@@ -49,6 +50,7 @@ export default function Properties() {
         <aside><PropertyFilters values={filters} onApply={apply} onClear={clear} locations={locations} /></aside>
 
         <section aria-live="polite">
+          <div className="mb-3"><SaveSearchButton filters={filters} /></div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-gray-600">
               {state.data ? `${state.data.pagination.total} propert${state.data.pagination.total === 1 ? 'y' : 'ies'} found` : ' '}
