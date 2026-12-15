@@ -24,6 +24,7 @@ const MENU = {
     { to: '/broker', label: 'My dashboard' },
     { to: '/broker/messages', label: 'Messages' },
     { to: '/broker/comments', label: 'Comments' },
+    { to: '/broker/plan', label: 'My plan' },
     { to: '/broker/profile', label: 'Profile settings' },
   ],
   admin: [

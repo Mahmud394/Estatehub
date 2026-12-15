@@ -2,7 +2,9 @@ const router = require('express').Router();
 const c = require('../controllers/adminController');
 const { validate } = require('../middleware/validate');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const sc = require('../controllers/adminSubscriptionController');
 const s = require('../validators/adminSchemas');
+const ss = require('../validators/subscriptionSchemas');
 
 // Every admin route needs a logged-in ACTIVE admin. This is the real permission check (the UI only hides links).
 router.use(requireAuth, requireRole('admin'));
@@ -17,6 +19,12 @@ router.post('/properties/:id(\\d+)/reject', validate(s.rejectBody), c.rejectProp
 router.get('/brokers', validate(s.adminBrokerQuery, 'query'), c.listBrokers);
 router.post('/brokers/:id(\\d+)/verify', c.verifyBroker);
 router.post('/brokers/:id(\\d+)/reject', validate(s.brokerRejectBody), c.rejectBroker);
+
+router.get('/subscriptions', validate(ss.adminSubscriptionQuery, 'query'), sc.list);
+router.post('/subscriptions/:id(\\d+)/approve', sc.approve);
+router.post('/subscriptions/:id(\\d+)/reject', validate(ss.reasonBody), sc.reject);
+router.post('/subscriptions/:id(\\d+)/cancel', sc.cancel);
+router.post('/brokers/:id(\\d+)/grant-plan', validate(ss.grantBody), sc.grant);
 
 router.get('/users', validate(s.adminUserQuery, 'query'), c.listUsers);
 router.patch('/users/:id(\\d+)/status', validate(s.userStatusBody), c.setUserStatus);

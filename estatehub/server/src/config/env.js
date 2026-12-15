@@ -26,6 +26,15 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'EstateHub <no-reply@estatehub.local>',
   },
+  // Broker plans (Free / Premium). PAYMENT_MODE: 'manual' (default) = broker sends money by bKash/Nagad and an admin approves;
+  // 'sandbox' = demo checkout that activates Premium instantly (for presentations only, never for real money).
+  billing: {
+    paymentMode: process.env.PAYMENT_MODE === 'sandbox' ? 'sandbox' : 'manual',
+    freeListingLimit: Number(process.env.FREE_LISTING_LIMIT) || 5,
+    monthlyPrice: Number(process.env.PREMIUM_MONTHLY_PRICE) || 999,
+    yearlyPrice: Number(process.env.PREMIUM_YEARLY_PRICE) || 9990,
+    payNumber: process.env.PAYMENT_NUMBER || '', // bKash / Nagad number shown to brokers in manual mode
+  },
   // EstateAI. With no LLM_API_KEY the assistant uses its built-in rule-based mode (free, offline).
   // LLM_PROVIDER: 'anthropic' (default) or 'openai' (any OpenAI-compatible API).
   llm: (() => {

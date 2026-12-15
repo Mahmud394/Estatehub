@@ -5,6 +5,7 @@ const { ok, AppError } = require('../utils/response');
 const svc = require('../services/propertyService');
 const { UPLOAD_DIR } = require('../middleware/upload');
 const storage = require('../services/storage');
+const subs = require('../services/subscriptionService');
 
 // Fields that change what the public sees. Editing any of them on an approved
 // listing sends it back to "pending" so an admin can re-check it.
@@ -58,6 +59,12 @@ async function mine(req, res, next) {
 async function create(req, res, next) {
   try {
     const d = req.body;
+    // Free brokers can have a limited number of live listings; Premium is unlimited.
+    const { isPremium } = await subs.getPlan(req.user.id);
+    const used = await subs.countListings(req.user.id);
+    if (!subs.canAddListing(isPremium, used)) {
+      throw new AppError(403, `The Free plan allows ${subs.limitFor(false)} listings. Upgrade to Premium to add more.`, { plan: 'listing_limit' });
+    }
     // Brokers may create listings immediately; they stay "pending" until an admin approves them.
     const result = await query(
       `INSERT INTO properties (broker_id, title, description, category, purpose, price, size,

@@ -10,6 +10,7 @@ router.use('/favorites', require('./favorites'));
 router.use('/conversations', require('./conversations'));
 router.use('/reviews', require('./reviews'));
 router.use('/notifications', require('./notifications'));
+router.use('/subscriptions', require('./subscriptions')); // broker plans (Free / Premium)
 router.use('/ai', require('./ai')); // EstateAI assistant (Phase 5)
 
 router.use('/reports', require('./reports')); // report content (Phase 6)

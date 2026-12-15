@@ -32,12 +32,14 @@ const TITLES = [
   ['/broker/messages', 'Messages'],
   ['/broker/messages/:id', 'Messages'],
   ['/broker/comments', 'Comments on my listings'],
+  ['/broker/plan', 'My plan'],
   ['/admin', 'Admin dashboard'],
   ['/admin/listings', 'Admin: listings'],
   ['/admin/brokers', 'Admin: brokers'],
   ['/admin/users', 'Admin: users'],
   ['/admin/moderation', 'Admin: moderation'],
   ['/admin/reports', 'Admin: reports'],
+  ['/admin/subscriptions', 'Admin: plans'],
   ['/admin/audit', 'Admin: audit log'],
 ];
 

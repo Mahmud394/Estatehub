@@ -9,7 +9,7 @@ export function StatusPill({ value }) {
     pending: 'bg-amber-100 text-amber-900', open: 'bg-amber-100 text-amber-900',
     approved: 'bg-green-100 text-green-900', visible: 'bg-green-100 text-green-900', active: 'bg-green-100 text-green-900', resolved: 'bg-green-100 text-green-900',
     rejected: 'bg-red-100 text-red-900', hidden: 'bg-red-100 text-red-900', suspended: 'bg-red-100 text-red-900',
-    dismissed: 'bg-gray-100 text-gray-700',
+    dismissed: 'bg-gray-100 text-gray-700', cancelled: 'bg-gray-100 text-gray-700', expired: 'bg-gray-100 text-gray-700',
   }[value] || 'bg-gray-100 text-gray-700';
   return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tone}`}>{value}</span>;
 }
