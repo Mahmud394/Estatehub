@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Eye, Crown, Star } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, Crown, Star, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Stars from '../../components/Stars.jsx';
@@ -22,12 +22,14 @@ export default function BrokerDashboard() {
   const [unread, setUnread] = useState(null);
   const [rating, setRating] = useState(null);
   const [plan, setPlan] = useState(null);
+  const [trust, setTrust] = useState(null);
 
   // Unread messages + public rating. (Comments are not counted here: opening that page clears bell entries.)
   useEffect(() => {
     api('/conversations').then((d) => setUnread(d.unreadTotal)).catch(() => {});
     api(`/brokers/${user.id}`).then(setRating).catch(() => {}); // only exists once the broker is verified
     api('/subscriptions/me').then(setPlan).catch(() => {});
+    api('/trusted/me').then(setTrust).catch(() => {});
   }, [user.id]);
 
   const load = useCallback(() => {
@@ -89,6 +91,16 @@ export default function BrokerDashboard() {
               : <span className="text-gray-600">{plan.listingsUsed} of {plan.listingLimit} listings used</span>}
           </span>
           <span className="text-forest underline">{plan.plan === 'premium' ? 'Manage plan' : 'See Premium'}</span>
+        </Link>
+      )}
+      {trust && trust.verified && (
+        <Link to="/broker/trusted" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-gray-200 bg-white p-3 text-sm hover:border-forest">
+          <span className="flex items-center gap-2">
+            <ShieldCheck className={`h-4 w-4 ${trust.trusted ? 'text-amber-600' : 'text-gray-400'}`} aria-hidden="true" />
+            <strong>{trust.trusted ? 'Trusted Broker' : 'Trusted badge'}</strong>
+            <span className="text-gray-600">{trust.trusted ? `active until ${formatDate(trust.trustedUntil)}` : 'Get the gold badge for extra trust'}</span>
+          </span>
+          <span className="text-forest underline">{trust.trusted ? 'Manage' : 'Learn more'}</span>
         </Link>
       )}
       {notice && <p role="status" className="mt-4 rounded bg-green-50 p-3 text-sm text-green-900">{notice}</p>}

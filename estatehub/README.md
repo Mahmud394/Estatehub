@@ -319,6 +319,61 @@ This version builds on V1. Install V1 first.
 - If a featured listing is edited and goes back to "pending", it is hidden until approved, and the featured time keeps running.
 
 
+# V3: Trusted Broker badge (paid extra verification)
+
+EstateHub already has a free "Verified broker" tick (an admin approves the broker account). That stays as it is.
+V3 adds a second, paid level called **Trusted Broker**: a verified broker pays a fee, sends business details
+(business name, trade license number, mobile number, optional website/Facebook page), an admin reviews them and
+contacts the broker, then the gold "Trusted" badge shows for 12 months on listings, the broker profile and the brokers page.
+The badge expires by itself. This version builds on V1 and V2. Install them first.
+
+## Files (new = N, changed = C). Copy them into your project at the same path.
+
+### Database
+- N `database/migration_v3_trusted.sql`  run ONCE on Railway (adds `broker_profiles.trusted_until` and the `trust_requests` table)
+- C `database/schema.sql`  same changes, for fresh installs
+- C `server/src/utils/initProd.js`  `npm run db:init:prod` also adds `trusted_until` if missing (safe to repeat)
+
+### Server
+- N `server/src/services/trustedService.js`  rules, activation, revoke
+- N `server/src/controllers/trustedController.js`  broker: options, my status, request
+- N `server/src/controllers/adminTrustedController.js`  admin: list, approve, reject, revoke, grant directly
+- N `server/src/routes/trusted.js`
+- N `server/src/validators/trustedSchemas.js`
+- C `server/src/services/propertyService.js`  `broker.trusted` on every listing
+- C `server/src/controllers/brokerController.js`  `trusted` on broker list and broker profile
+- C `server/src/routes/index.js`, `server/src/routes/admin.js`  new routes
+- C `server/src/config/env.js`  new `trusted` settings
+
+### Client
+- N `client/src/components/TrustedBadge.jsx`  the gold badge
+- N `client/src/pages/broker/BrokerTrusted.jsx`  broker page: status, apply or renew, history
+- N `client/src/pages/admin/AdminTrusted.jsx`  admin "Trusted" tab
+- C `client/src/components/BrokerCard.jsx`, `client/src/components/PropertyCard.jsx`, `client/src/pages/PropertyDetails.jsx`, `client/src/pages/BrokerPublicProfile.jsx`  show the badge
+- C `client/src/pages/broker/BrokerDashboard.jsx`  badge status line
+- C `client/src/App.jsx`, `client/src/components/Navbar.jsx`, `client/src/components/TitleManager.jsx`, `client/src/pages/admin/AdminLayout.jsx`  routes, menu, tab titles
+
+### Tests
+- N `server/tests/trusted.unit.test.js`  6 tests, no database needed
+- N `server/tests/trusted.test.js`  8 integration tests, need MySQL and the migration
+
+## Steps
+1. Copy the files. Run `database/migration_v3_trusted.sql` on Railway once, BEFORE the site redeploys (listings and broker pages now read the new column).
+2. Optional Vercel environment variable: `TRUSTED_PRICE` (default 1500). Payment uses the same `PAYMENT_MODE` and `PAYMENT_NUMBER` as V1.
+3. `git add`, `git commit`, `git push`.
+4. Test locally: `cd server`, `npm test`.
+
+## How it works
+- Broker must already be verified. Menu: "Trusted badge" (or the line on the dashboard).
+- `manual` mode: send bKash/Nagad money, fill the form with the transaction ID. Admin checks it in Admin > Trusted, calls the broker, then Approve or Reject (with a reason).
+- `sandbox` mode: badge turns on instantly (demos only).
+- Admin can also grant the badge directly, or revoke it (for example after a complaint).
+- The mobile number is stored only in `trust_requests` and shown only to admins. It is never in a public API response (there is a test for this).
+- Renewing early starts the new 12 months after the current badge ends.
+- Rules not decided in code: refund policy if a request is rejected. Decide it and write it in your Terms page.
+- Limit: the admin checks the license number by phone or by looking it up. The site does not upload or store license documents.
+
+
 ## Database scripts
 
 | Command (inside `server`) | What it does |

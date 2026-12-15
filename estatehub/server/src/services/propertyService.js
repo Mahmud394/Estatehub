@@ -5,6 +5,7 @@ const BASE_SELECT = `
   SELECT p.*, (p.featured_until IS NOT NULL AND p.featured_until > NOW()) AS is_featured,
          u.full_name AS broker_name, u.avatar_url AS broker_avatar,
          bp.company_name, bp.verification_status AS broker_verification,
+         (bp.trusted_until IS NOT NULL AND bp.trusted_until > NOW()) AS broker_trusted,
          (SELECT image_url FROM property_images WHERE property_id = p.id
             ORDER BY is_primary DESC, sort_order ASC, id ASC LIMIT 1) AS primary_image
   FROM properties p
@@ -42,6 +43,7 @@ function toDto(row, { includeAddress = false } = {}) {
       avatarUrl: row.broker_avatar,
       companyName: row.company_name,
       verified: row.broker_verification === 'approved',
+      trusted: !!row.broker_trusted,
     },
   };
   if (includeAddress) dto.addressLine = row.address_line;

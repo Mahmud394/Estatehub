@@ -1,6 +1,7 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { Link, useParams } from 'react-router-dom';
 import { BadgeCheck, MapPin } from 'lucide-react';
+import TrustedBadge from '../components/TrustedBadge.jsx';
 import { useApi } from '../hooks/useApi.js';
 import Avatar from '../components/Avatar.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
@@ -36,6 +37,7 @@ export default function BrokerPublicProfile() {
           {b.companyName && <p className="text-lg text-gray-600">{b.companyName}</p>}
           <p className="mt-2 flex items-center gap-1 text-sm font-medium text-forest">
             <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Verified broker
+            {b.trusted && <TrustedBadge className="ml-2" />}
           </p>
           <div className="mt-2 flex items-center gap-2 text-sm">
             {b.averageRating !== null

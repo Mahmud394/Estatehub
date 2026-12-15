@@ -7,6 +7,8 @@ const s = require('../validators/adminSchemas');
 const ss = require('../validators/subscriptionSchemas');
 const fc = require('../controllers/adminFeaturedController');
 const fs = require('../validators/featuredSchemas');
+const tc = require('../controllers/adminTrustedController');
+const ts = require('../validators/trustedSchemas');
 
 // Every admin route needs a logged-in ACTIVE admin. This is the real permission check (the UI only hides links).
 router.use(requireAuth, requireRole('admin'));
@@ -33,6 +35,12 @@ router.post('/featured/:id(\\d+)/approve', fc.approve);
 router.post('/featured/:id(\\d+)/reject', validate(ss.reasonBody), fc.reject);
 router.post('/featured/:id(\\d+)/cancel', fc.cancel);
 router.post('/properties/:id(\\d+)/feature', validate(fs.featureBody), fc.feature);
+
+router.get('/trusted', validate(ts.adminTrustedQuery, 'query'), tc.list);
+router.post('/trusted/:id(\\d+)/approve', tc.approve);
+router.post('/trusted/:id(\\d+)/reject', validate(ss.reasonBody), tc.reject);
+router.post('/trusted/:id(\\d+)/revoke', tc.revoke);
+router.post('/brokers/:id(\\d+)/grant-trusted', tc.grant);
 
 router.get('/users', validate(s.adminUserQuery, 'query'), c.listUsers);
 router.patch('/users/:id(\\d+)/status', validate(s.userStatusBody), c.setUserStatus);

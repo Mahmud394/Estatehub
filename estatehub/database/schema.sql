@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS estatehub CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE estatehub;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS feature_requests, subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
+DROP TABLE IF EXISTS trust_requests, feature_requests, subscriptions, password_resets, audit_logs, reports, notifications, reviews, favorites, messages,
   conversations, comments, property_images, properties, broker_profiles, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -41,6 +41,7 @@ CREATE TABLE broker_profiles (
   license_number      VARCHAR(80) NULL,
   verification_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   verified_at         TIMESTAMP NULL,
+  trusted_until       DATETIME NULL,      -- paid Trusted Broker badge, shown until this time
   created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_broker_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -281,4 +282,34 @@ CREATE TABLE feature_requests (
   INDEX idx_feat_property (property_id, status),
   INDEX idx_feat_user (user_id, status),
   INDEX idx_feat_status (status, created_at)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- trust_requests: a verified broker pays for an extra check (business details + admin review)
+-- and receives the Trusted Broker badge for 12 months. status approved = badge active.
+-- contact_phone is private: only admins can see it.
+-- ---------------------------------------------------------------
+CREATE TABLE trust_requests (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id        INT UNSIGNED NOT NULL,
+  business_name  VARCHAR(120) NOT NULL,
+  license_number VARCHAR(80) NOT NULL,
+  contact_phone  VARCHAR(20) NOT NULL,
+  page_url       VARCHAR(200) NULL,           -- website or Facebook page
+  note           VARCHAR(500) NULL,
+  amount         DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency       CHAR(3) NOT NULL DEFAULT 'BDT',
+  status         ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  payment_method ENUM('manual','sandbox','admin') NOT NULL DEFAULT 'manual',
+  payment_ref    VARCHAR(80) NULL,
+  reject_reason  VARCHAR(500) NULL,
+  starts_at      DATETIME NULL,
+  ends_at        DATETIME NULL,
+  decided_by     INT UNSIGNED NULL,
+  decided_at     DATETIME NULL,
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_trust_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_trust_admin FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_trust_user (user_id, status),
+  INDEX idx_trust_status (status, created_at)
 ) ENGINE=InnoDB;
