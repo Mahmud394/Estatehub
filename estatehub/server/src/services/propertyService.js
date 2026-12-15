@@ -2,7 +2,8 @@ const { query } = require('../config/db');
 
 // One SELECT used by lists and details, so every response has the same shape.
 const BASE_SELECT = `
-  SELECT p.*, u.full_name AS broker_name, u.avatar_url AS broker_avatar,
+  SELECT p.*, (p.featured_until IS NOT NULL AND p.featured_until > NOW()) AS is_featured,
+         u.full_name AS broker_name, u.avatar_url AS broker_avatar,
          bp.company_name, bp.verification_status AS broker_verification,
          (SELECT image_url FROM property_images WHERE property_id = p.id
             ORDER BY is_primary DESC, sort_order ASC, id ASC LIMIT 1) AS primary_image
@@ -32,6 +33,7 @@ function toDto(row, { includeAddress = false } = {}) {
     rejectionReason: row.rejection_reason,
     availabilityStatus: row.availability_status,
     isDemo: !!row.is_demo,
+    featured: !!row.is_featured,
     createdAt: row.created_at,
     primaryImage: row.primary_image,
     broker: {
@@ -87,8 +89,9 @@ async function searchPublic(f) {
   // (some MySQL versions reject placeholders in LIMIT with prepared statements).
   const limit = Number(f.limit);
   const offset = (Number(f.page) - 1) * limit;
+  // Paid (featured) listings are pinned to the top of every page of results, then the chosen sort applies.
   const rows = await query(
-    `${BASE_SELECT} ${whereSql} ORDER BY ${SORTS[f.sort]} LIMIT ${limit} OFFSET ${offset}`,
+    `${BASE_SELECT} ${whereSql} ORDER BY is_featured DESC, ${SORTS[f.sort]} LIMIT ${limit} OFFSET ${offset}`,
     params
   );
 

@@ -94,7 +94,7 @@ export default function PropertyDetails() {
             
           </div>
           <div className="mt-3 flex items-start justify-between gap-3">
-            <h1 className="text-4xl">{p.title}</h1>
+            <h1 className="text-4xl">{p.title}{p.featured && <span className="ml-3 align-middle rounded bg-gold px-2 py-1 font-sans text-xs font-semibold uppercase tracking-wide text-midnight">Featured</span>}</h1>
             {!notPublic && <FavoriteButton propertyId={p.id} label />}
           </div>
           <p className="mt-2 flex items-center gap-1 text-gray-600"><MapPin className="h-4 w-4" aria-hidden="true" />{p.area}, {p.city}</p>

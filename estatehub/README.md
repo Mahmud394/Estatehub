@@ -265,6 +265,60 @@ The React app is served as static files and the Express API runs as one serverle
 
 **Optional Docker:** `copy .env.docker.example .env`, then `docker compose up --build`, then `docker compose exec server npm run db:init`. Open http://localhost:8080. For demos, not hardened production.
 
+# V2: Featured listings (paid placement at the top of search)
+
+A broker pays to pin one approved listing at the top of search for 7 or 30 days.
+Featured listings get a gold "Featured" label and come first on every page of results, in every sort order.
+Only a limited number of places exist at the same time (default 6), so "Featured" stays meaningful.
+This version builds on V1. Install V1 first.
+
+## Files (new = N, changed = C). Copy them into your project at the same path.
+
+### Database
+- N `database/migration_v2_featured.sql`  run ONCE on Railway (adds `properties.featured_until` and the `feature_requests` table)
+- C `database/schema.sql`  same changes, for fresh installs
+- C `server/src/utils/initProd.js`  `npm run db:init:prod` now also adds `featured_until` if it is missing (safe to repeat)
+
+### Server
+- N `server/src/services/featuredService.js`  prices, places left, activation, stop
+- N `server/src/controllers/featuredController.js`  broker: options, my listings, request
+- N `server/src/controllers/adminFeaturedController.js`  admin: list, approve, reject, stop, feature directly
+- N `server/src/routes/featured.js`
+- N `server/src/validators/featuredSchemas.js`
+- C `server/src/services/propertyService.js`  adds `featured` to every listing and pins featured ones first in search
+- C `server/src/routes/index.js`  mounts `/api/featured`
+- C `server/src/routes/admin.js`  adds the admin featured routes
+- C `server/src/config/env.js`  new `featured` settings
+
+### Client
+- N `client/src/pages/broker/BrokerFeatured.jsx`  "Feature a listing" page (choose listing, period, pay, history)
+- N `client/src/pages/admin/AdminFeatured.jsx`  admin "Featured" tab
+- C `client/src/components/PropertyCard.jsx`  gold Featured label
+- C `client/src/pages/PropertyDetails.jsx`  Featured label next to the title
+- C `client/src/pages/broker/BrokerDashboard.jsx`  star button on approved listings, Featured tag
+- C `client/src/App.jsx`, `client/src/components/Navbar.jsx`, `client/src/components/TitleManager.jsx`, `client/src/pages/admin/AdminLayout.jsx`  routes, menu links, tab titles
+
+### Tests
+- N `server/tests/featured.unit.test.js`  5 tests, no database needed
+- N `server/tests/featured.test.js`  8 integration tests, need MySQL and the migration
+
+## Steps
+1. Copy the files. Run `database/migration_v2_featured.sql` on Railway once. (Do this BEFORE the site redeploys, because search now reads the new column.)
+2. Optional Vercel environment variables (defaults in brackets):
+   - `FEATURED_PRICE_WEEK` (299), `FEATURED_PRICE_MONTH` (999), `FEATURED_MAX_SLOTS` (6)
+   - Payment uses the same `PAYMENT_MODE` and `PAYMENT_NUMBER` as V1.
+3. `git add`, `git commit`, `git push`.
+4. Test locally: `cd server`, `npm test`.
+
+## How it works
+- Broker: Dashboard star button, or menu "Feature a listing". Only approved and available listings can be featured.
+- `manual` mode: send bKash/Nagad money, enter the transaction ID, an admin approves in Admin > Featured.
+- `sandbox` mode: featured instantly, no money (demos only).
+- Admin can also feature a listing directly, reject a request, or stop featuring.
+- Paying again while a listing is still featured extends it (the new period starts after the current one) and uses no extra place.
+- If a featured listing is edited and goes back to "pending", it is hidden until approved, and the featured time keeps running.
+
+
 ## Database scripts
 
 | Command (inside `server`) | What it does |

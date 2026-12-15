@@ -22,6 +22,13 @@ async function main() {
     await conn.query('ALTER TABLE users ADD COLUMN google_id VARCHAR(40) NULL UNIQUE AFTER phone');
     console.log('Added users.google_id (needed for "Continue with Google").');
   }
+  // Upgrade an older database: add properties.featured_until (V2) if it is missing (safe to repeat).
+  const [fcol] = await conn.query("SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = 'properties' AND column_name = 'featured_until'", [env.db.database]);
+  if (!fcol.length) {
+    await conn.query('ALTER TABLE properties ADD COLUMN featured_until DATETIME NULL AFTER is_demo');
+    await conn.query('ALTER TABLE properties ADD INDEX idx_prop_featured (featured_until)');
+    console.log('Added properties.featured_until (needed for featured listings).');
+  }
   const [rows] = await conn.query('SHOW TABLES');
   console.log(`Done. ${rows.length} tables exist in "${env.db.database}". No demo data was added.`);
   console.log('Next: npm run create-admin');

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Eye, Crown } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, Crown, Star } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Stars from '../../components/Stars.jsx';
@@ -141,7 +141,7 @@ export default function BrokerDashboard() {
               {items.map((p) => (
                 <tr key={p.id}>
                   <td className="px-4 py-3">
-                    <p className="font-semibold">{p.title}</p>
+                    <p className="font-semibold">{p.title}{p.featured && <span className="ml-2 rounded bg-gold px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase text-midnight">Featured</span>}</p>
                     <p className="text-xs text-gray-500">{CATEGORY_LABELS[p.category]} · {p.area}, {p.city}</p>
                     {p.approvalStatus === 'rejected' && p.rejectionReason && <p className="text-xs text-red-700">Reason: {p.rejectionReason}</p>}
                   </td>
@@ -151,6 +151,7 @@ export default function BrokerDashboard() {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Link to={`/properties/${p.id}`} aria-label={`View ${p.title}`} className="rounded p-2 hover:bg-ivory"><Eye className="h-4 w-4" /></Link>
+                      {p.approvalStatus === 'approved' && <Link to={`/broker/featured?property=${p.id}`} aria-label={`Feature ${p.title}`} className="rounded p-2 text-amber-600 hover:bg-ivory"><Star className="h-4 w-4" /></Link>}
                       <Link to={`/broker/properties/${p.id}/edit`} aria-label={`Edit ${p.title}`} className="rounded p-2 hover:bg-ivory"><Pencil className="h-4 w-4" /></Link>
                       <button onClick={() => setToDelete(p)} aria-label={`Delete ${p.title}`} className="rounded p-2 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
                     </div>

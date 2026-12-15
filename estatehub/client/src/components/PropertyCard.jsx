@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BedDouble, Bath, Ruler, MapPin } from 'lucide-react';
+import { BedDouble, Bath, Ruler, MapPin, Star } from 'lucide-react';
 import { formatPrice, formatSize, CATEGORY_LABELS } from '../utils/format.js';
 import Avatar from './Avatar.jsx';
 import { getPropertyCardImage } from '../utils/propertyImages.js';
@@ -21,6 +21,11 @@ export default function PropertyCard({ property: p }) {
           <span className="absolute left-3 top-3 rounded bg-midnight/85 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-gold">
             {p.purpose === 'sale' ? 'For Sale' : 'For Rent'}
           </span>
+          {p.featured && (
+            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded bg-gold px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-midnight">
+              <Star className="h-3 w-3" aria-hidden="true" /> Featured
+            </span>
+          )}
           {p.availabilityStatus && p.availabilityStatus !== 'available' && (
             <span className="absolute bottom-3 right-3 rounded bg-red-700 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
               {p.availabilityStatus}
