@@ -1,5 +1,7 @@
 // Small fetch wrapper. Sends cookies (for login) and unwraps our { success, data } response shape.
 // Pass a FormData object as `body` for file uploads (the browser sets the right headers itself).
+import { isPlanLimit, PLAN_LIMIT_EVENT } from './planPrompt.js';
+
 const BASE = '/api';
 
 export async function api(path, { method = 'GET', body } = {}) {
@@ -15,6 +17,9 @@ export async function api(path, { method = 'GET', body } = {}) {
     const err = new Error(json.message || 'Request failed');
     err.status = res.status;
     err.errors = json.errors;
+    if (typeof window !== 'undefined' && isPlanLimit(res.status, json.message)) {
+      window.dispatchEvent(new CustomEvent(PLAN_LIMIT_EVENT, { detail: { message: json.message } }));
+    }
     throw err;
   }
   return json.data;
