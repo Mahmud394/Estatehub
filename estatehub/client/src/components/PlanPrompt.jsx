@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Crown } from 'lucide-react';
 import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { PLAN_PROMPT_FLAG, PLAN_LIMIT_EVENT } from '../services/planPrompt.js';
+import { PLAN_PROMPT_FLAG, PLAN_SHOWN_KEY, PLAN_LIMIT_EVENT } from '../services/planPrompt.js';
 
 // Shows the Free vs Premium choice to Free brokers and Free clients:
 //  - once right after they log in or register ("welcome"), and
@@ -29,9 +29,16 @@ export default function PlanPrompt() {
   // Right after login / register: show it once, only for Free accounts.
   useEffect(() => {
     if (loading || !user) return;
-    let flagged = false;
-    try { flagged = sessionStorage.getItem(PLAN_PROMPT_FLAG) === '1'; sessionStorage.removeItem(PLAN_PROMPT_FLAG); } catch { /* storage blocked: skip the welcome prompt */ }
-    if (!flagged || !role || pathname === planPath) return;
+    // Show it after every login/register (flag), and also once per browser session for a user who is still logged in
+    // from before (cookie), so a returning Free user is reminded too. Never twice for the same user in one session.
+    let show = false;
+    try {
+      const flagged = sessionStorage.getItem(PLAN_PROMPT_FLAG) === '1';
+      sessionStorage.removeItem(PLAN_PROMPT_FLAG);
+      show = flagged || sessionStorage.getItem(PLAN_SHOWN_KEY) !== String(user.id);
+      sessionStorage.setItem(PLAN_SHOWN_KEY, String(user.id));
+    } catch { show = false; /* storage blocked: skip the welcome prompt */ }
+    if (!show || !role || pathname === planPath) return;
     loadInfo()
       .then((info) => { if (info.plan === 'free') setState({ mode: 'welcome', info }); })
       .catch(() => {});
