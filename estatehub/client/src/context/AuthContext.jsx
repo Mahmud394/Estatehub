@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api } from '../services/api.js';
+import { markPlanPrompt } from '../services/planPrompt.js';
 
 const AuthContext = createContext(null);
 
@@ -32,17 +33,20 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     await api('/auth/login', { method: 'POST', body: { email, password } });
+    markPlanPrompt();
     await refresh();
   };
 
   const register = async (form) => {
     await api('/auth/register', { method: 'POST', body: form });
+    markPlanPrompt();
     await refresh();
   };
 
   // Returns { created } so the page can send new brokers to their dashboard.
   const googleLogin = async (credential, role) => {
     const data = await api('/auth/google', { method: 'POST', body: { credential, role } });
+    markPlanPrompt();
     await refresh();
     return data;
   };

@@ -384,6 +384,29 @@ This version builds on V1, V2 and V3. Install them first.
 
 ## Files (new = N, changed = C). Copy them into your project at the same path.
 
+# V5: fix for the Plan / Saved searches "Something went wrong" error + plan popup
+
+## The bug
+`server/src/services/subscriptionService.js` in your project contained the code of `routes/subscriptions.js`
+(a wrong file was copied over it). So `getPlan` did not exist and every Broker Plan, Client Premium and
+Saved searches request failed with a 500. Railway and the database were fine. This zip puts the correct file back.
+
+## New: the plan popup (Free brokers and Free clients only)
+- Right after login, register or Google login, a Free broker/client sees a popup: Free vs Premium, with "See Premium plans".
+- When a Free user hits a limit (6th listing for brokers, 3rd saved search or turning on alerts for clients), the same popup opens with the exact message.
+- Premium users and admins never see it. The backend still enforces every limit.
+
+## Files (N = new, C = changed)
+- `server/src/services/subscriptionService.js` (C, the fix)
+- `client/src/components/PlanPrompt.jsx` (N)
+- `client/src/services/planPrompt.js` (N)
+- `client/src/services/api.js` (C: fires the limit event)
+- `client/src/context/AuthContext.jsx` (C: marks "just logged in")
+- `client/src/App.jsx` (C: mounts the popup)
+- `database/migration_v1_subscriptions.sql` (C: your copy held the combined migration; this is the real V1 file, harmless either way)
+
+
+
 ### Database
 - N `database/migration_v4_saved_searches.sql`  run ONCE on Railway (creates `saved_searches` and `saved_search_alerts`)
 - C `database/schema.sql`  same tables, for fresh installs

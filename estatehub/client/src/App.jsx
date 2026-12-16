@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import TitleManager from './components/TitleManager.jsx';
+import PlanPrompt from './components/PlanPrompt.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -45,6 +46,7 @@ export default function App() {
   return (
     <>
     <TitleManager />
+    <PlanPrompt />
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
