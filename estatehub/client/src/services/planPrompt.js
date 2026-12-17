@@ -9,3 +9,9 @@ export function markPlanPrompt() {
 
 // The backend's limit messages: "The Free plan allows N listings / saved searches. ..." and "Alerts are a Premium feature."
 export const isPlanLimit = (status, message) => status === 403 && /Free plan allows|is a Premium feature/.test(message || '');
+
+// Fired by the payment forms right after a manual payment request is sent, so PaymentSentDialog can say what happens next.
+export const PAYMENT_SENT_EVENT = 'eh-payment-sent';
+export function announcePaymentSent(what) {
+  window.dispatchEvent(new CustomEvent(PAYMENT_SENT_EVENT, { detail: { what } }));
+}

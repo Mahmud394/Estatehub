@@ -4,6 +4,7 @@ const env = require('../config/env');
 const { ok, AppError } = require('../utils/response');
 const subs = require('../services/subscriptionService');
 const notifications = require('../services/notificationService');
+const paymentNotice = require('../services/paymentNoticeService');
 
 const dto = (r) => ({
   id: r.id, period: r.period, amount: r.amount, status: r.status, paymentMethod: r.payment_method,
@@ -67,7 +68,8 @@ async function checkout(req, res, next) {
     for (const a of admins) {
       await notifications.createSafely(a.id, 'subscription_request', 'A broker asked for a Premium plan.', '/admin/subscriptions', { dedupe: true });
     }
-    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will activate Premium after checking your payment.', 201);
+    await paymentNotice.sendReceived(req.user.id, { what: 'your Premium plan', path: '/broker/plan', linkLabel: 'Open your plan' });
+    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will check your payment and let you know within 24 hours.', 201);
   } catch (err) { next(err); }
 }
 

@@ -6,6 +6,9 @@ import { LoadingSpinner, ErrorMessage } from '../../components/StateViews.jsx';
 import { StatusPill } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
 
+import PaymentBox from '../../components/PaymentBox.jsx';
+import { announcePaymentSent } from '../../services/planPrompt.js';
+
 const money = (n) => `৳${Number(n).toLocaleString('en-US')}`;
 const inputCls = 'w-full rounded border border-gray-300 bg-white px-3 py-2 focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest';
 
@@ -34,6 +37,7 @@ export default function BrokerTrusted() {
     try {
       const res = await api('/trusted/request', { method: 'POST', body });
       setMsg({ type: 'ok', text: res.status === 'approved' ? 'Demo payment accepted. The Trusted badge is active.' : 'Request sent. An admin will review your details and payment.' });
+      if (!(res.status === 'approved')) announcePaymentSent('the Trusted badge');
       setForm((f) => ({ ...f, paymentRef: '', note: '' }));
       load();
     } catch (err) {
@@ -91,9 +95,9 @@ export default function BrokerTrusted() {
               <p className="rounded bg-blue-50 p-3 text-sm text-blue-900">Demo mode: no real money is used and the badge turns on instantly.</p>
             ) : (
               <>
-                <p className="rounded bg-gray-50 p-3 text-sm text-gray-700">
-                  Send <strong>{money(d.price)}</strong> by bKash or Nagad{d.payNumber ? <> to <strong>{d.payNumber}</strong></> : ''}, then enter the transaction ID.
-                </p>
+                <PaymentBox amount={money(d.price)} number={d.payNumber}>
+                  Then enter the transaction ID.
+                </PaymentBox>
                 {field('paymentRef', 'Transaction ID', { required: true, minLength: 4, maxLength: 80 })}
               </>
             )}

@@ -63,6 +63,7 @@ async function reject(req, res, next) {
     await query("UPDATE feature_requests SET status = 'rejected', decided_by = ?, decided_at = NOW() WHERE id = ? AND status = 'pending'", [req.user.id, r.id]);
     await audit.log(req.user.id, 'reject_feature', 'property', r.property_id, req.body.reason || null);
     await notifications.createSafely(r.user_id, 'feature_rejected', 'Your request to feature a listing was not approved. Check the transaction ID and try again.', '/broker/featured');
+    emailUser(r.user_id, 'Featured listing request update', 'Your request to feature a listing was not approved.', r.title);
     return ok(res, { id: r.id, status: 'rejected' }, 'Request rejected.');
   } catch (err) { next(err); }
 }

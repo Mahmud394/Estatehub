@@ -4,6 +4,7 @@ const env = require('../config/env');
 const { ok, AppError } = require('../utils/response');
 const trusted = require('../services/trustedService');
 const notifications = require('../services/notificationService');
+const paymentNotice = require('../services/paymentNoticeService');
 
 // Public: price and length of the badge (shown on the pricing text before a broker logs in).
 function options(req, res) {
@@ -57,7 +58,8 @@ async function request(req, res, next) {
     for (const a of admins) {
       await notifications.createSafely(a.id, 'trust_request', 'A broker asked for the Trusted badge.', '/admin/trusted', { dedupe: true });
     }
-    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will review your details and payment.', 201);
+    await paymentNotice.sendReceived(req.user.id, { what: 'the Trusted badge', path: '/broker/trusted', linkLabel: 'Open your badge page' });
+    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will check your details and payment and let you know within 24 hours.', 201);
   } catch (err) { next(err); }
 }
 

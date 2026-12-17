@@ -6,6 +6,9 @@ import { LoadingSpinner, ErrorMessage, EmptyState } from '../../components/State
 import { StatusPill } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
 
+import PaymentBox from '../../components/PaymentBox.jsx';
+import { announcePaymentSent } from '../../services/planPrompt.js';
+
 const money = (n) => `৳${Number(n).toLocaleString('en-US')}`;
 
 export default function BrokerFeatured() {
@@ -30,6 +33,7 @@ export default function BrokerFeatured() {
       if (ref.trim()) body.paymentRef = ref.trim();
       const res = await api('/featured/request', { method: 'POST', body });
       setMsg({ type: 'ok', text: res.status === 'active' ? 'Demo payment accepted. Your listing is featured.' : 'Request sent. An admin will feature your listing after checking your payment.' });
+      if (!(res.status === 'active')) announcePaymentSent('featuring your listing');
       setRef('');
       load();
     } catch (err) {
@@ -77,9 +81,9 @@ export default function BrokerFeatured() {
                   <p className="rounded bg-blue-50 p-3 text-sm text-blue-900">Demo mode: no real money is used. Your listing is featured instantly.</p>
                 ) : (
                   <>
-                    <p className="rounded bg-gray-50 p-3 text-sm text-gray-700">
-                      Send <strong>{money(d.prices[period])}</strong> by bKash or Nagad{d.payNumber ? <> to <strong>{d.payNumber}</strong></> : ''}, then enter the transaction ID. An admin checks it and features your listing.
-                    </p>
+                    <PaymentBox amount={money(d.prices[period])} number={d.payNumber}>
+                      Then enter the transaction ID. An admin checks it and features your listing.
+                    </PaymentBox>
                     <div>
                       <label htmlFor="ftrx" className="mb-1 block text-sm font-medium">Transaction ID</label>
                       <input id="ftrx" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} minLength={4} required

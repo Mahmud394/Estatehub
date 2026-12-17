@@ -6,6 +6,9 @@ import { LoadingSpinner, ErrorMessage } from '../../components/StateViews.jsx';
 import { StatusPill } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
 
+import PaymentBox from '../../components/PaymentBox.jsx';
+import { announcePaymentSent } from '../../services/planPrompt.js';
+
 const money = (n) => `৳${Number(n).toLocaleString('en-US')}`;
 
 export default function BrokerPlan() {
@@ -28,6 +31,7 @@ export default function BrokerPlan() {
       if (ref.trim()) body.paymentRef = ref.trim();
       const res = await api('/subscriptions/checkout', { method: 'POST', body });
       setMsg({ type: 'ok', text: res.status === 'active' ? 'Demo payment accepted. Premium is active.' : 'Request sent. An admin will activate Premium after checking your payment.' });
+      if (!(res.status === 'active')) announcePaymentSent('your Premium plan');
       setRef('');
       load();
     } catch (err) {
@@ -99,9 +103,9 @@ export default function BrokerPlan() {
               <p className="rounded bg-blue-50 p-3 text-sm text-blue-900">Demo mode: no real money is used. Premium turns on instantly.</p>
             ) : (
               <>
-                <p className="rounded bg-gray-50 p-3 text-sm text-gray-700">
-                  Send <strong>{money(period === 'yearly' ? d.prices.yearly : d.prices.monthly)}</strong> by bKash or Nagad{d.payNumber ? <> to <strong>{d.payNumber}</strong></> : ''}, then enter the transaction ID below. An admin checks it and activates your plan.
-                </p>
+                <PaymentBox amount={money(period === 'yearly' ? d.prices.yearly : d.prices.monthly)} number={d.payNumber}>
+                  Then enter the transaction ID below. An admin checks it and activates your plan.
+                </PaymentBox>
                 <div>
                   <label htmlFor="trx" className="mb-1 block text-sm font-medium">Transaction ID</label>
                   <input id="trx" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} required minLength={4}

@@ -4,6 +4,7 @@ const env = require('../config/env');
 const { ok, AppError } = require('../utils/response');
 const feat = require('../services/featuredService');
 const notifications = require('../services/notificationService');
+const paymentNotice = require('../services/paymentNoticeService');
 
 const prices = () => ({ week: env.featured.weekPrice, month: env.featured.monthPrice });
 
@@ -71,7 +72,9 @@ async function request(req, res, next) {
     for (const a of admins) {
       await notifications.createSafely(a.id, 'feature_request', 'A broker asked to feature a listing.', '/admin/featured', { dedupe: true });
     }
-    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will feature your listing after checking your payment.', 201);
+    const [prop] = await query('SELECT title FROM properties WHERE id = ?', [propertyId]);
+    await paymentNotice.sendReceived(req.user.id, { what: 'featuring your listing', path: '/broker/featured', linkLabel: 'Open featured listings', propertyTitle: prop && prop.title });
+    return ok(res, { id, status: 'pending' }, 'Request sent. An admin will check your payment and let you know within 24 hours.', 201);
   } catch (err) { next(err); }
 }
 
