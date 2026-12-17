@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Building2, Menu, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -45,6 +45,20 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const { pathname } = useLocation();
+
+  // The account menu closes when you click anywhere else, press Escape, or go to another page.
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onDown = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenu(false); };
+    const onKey = (e) => { if (e.key === 'Escape') { setMenu(false); menuButtonRef.current?.focus(); } };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [menu]);
+  useEffect(() => { setMenu(false); setOpen(false); }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -90,8 +104,9 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user && <NotificationBell />}
           {user ? (
-            <div className="relative">
+            <div className="relative" ref={menuRef}>
               <button
+                ref={menuButtonRef}
                 onClick={() => setMenu((m) => !m)}
                 aria-expanded={menu}
                 aria-haspopup="menu"

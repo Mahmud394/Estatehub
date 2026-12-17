@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
-import { useLocation, matchPath } from 'react-router-dom';
+import { useLocation, useNavigationType, matchPath } from 'react-router-dom';
 import { formatTitle } from '../hooks/useDocumentTitle.js';
 
+// Also scrolls to the top when you open a new page (for example View Details on a home page card),
+// so a page never opens halfway down. Back/forward keep the browser's own scroll position.
+//
 // Sets the browser tab title for every page from one list, so each page does not need its own code.
 // Pages that know a better title once their data loads (a property name, a broker name)
 // call useDocumentTitle(...) themselves; this list gives them a sensible title while loading.
@@ -50,7 +53,19 @@ const TITLES = [
 ];
 
 export default function TitleManager() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+
+  useEffect(() => {
+    if (navType === 'POP') return;
+    if (hash) {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) { el.scrollIntoView(); return; }
+    }
+    window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   useEffect(() => {
     const hit = TITLES.find(([path]) => matchPath({ path, end: true }, pathname));
     if (!hit) document.title = formatTitle('Page not found');
