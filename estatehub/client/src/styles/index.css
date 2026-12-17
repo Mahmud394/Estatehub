@@ -27,3 +27,9 @@
 }
 @keyframes plan-pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes plan-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Laptop screens: Windows laptops usually run at 125-150% display scaling, so a 1366 or 1920 px screen is only
+   about 1100-1300 CSS px wide and the design looked too big. Everything is sized in rem, so lowering the root
+   size here shrinks text, cards, dashboards, popups and notices together. Phones, tablets and big monitors keep 16px. */
+@media (min-width: 1024px) and (max-width: 1279px) { html { font-size: 14px; } }
+@media (min-width: 1280px) and (max-width: 1535px) { html { font-size: 15px; } }
