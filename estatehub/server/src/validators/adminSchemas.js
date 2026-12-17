@@ -12,7 +12,8 @@ const limit = z.coerce.number().int().min(1).max(50).default(15);
 
 const listQuery = (statuses) => z.object({ page, limit, status: z.enum(statuses).optional() });
 
-const adminPropertyQuery = listQuery(['pending', 'approved', 'rejected']);
+// q (optional) searches title, area, city and the broker's name, so an admin can pick a listing without knowing its ID.
+const adminPropertyQuery = listQuery(['pending', 'approved', 'rejected']).extend({ q: z.string().trim().max(80).optional() });
 const adminBrokerQuery = listQuery(['pending', 'approved', 'rejected']);
 const adminCommentQuery = listQuery(['visible', 'hidden']);
 const adminReviewQuery = listQuery(['visible', 'hidden']);

@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { usePagedAdmin } from '../../hooks/usePagedAdmin.js';
 import { FilterSelect, ListFrame, StatusPill, useAction } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
+import EntityPicker from '../../components/EntityPicker.jsx';
+import { findListings } from '../../utils/adminLookups.js';
 
 export default function AdminFeatured() {
   const [status, setStatus] = useState('pending');
-  const [propertyId, setPropertyId] = useState('');
+  const [listing, setListing] = useState(null);
   const [period, setPeriod] = useState('week');
   const list = usePagedAdmin('/admin/featured', { status });
   const { run, banner } = useAction(list.reload);
 
   const feature = async (e) => {
     e.preventDefault();
-    if (await run(`/admin/properties/${Number(propertyId)}/feature`, 'POST', { period }, 'Listing featured.')) setPropertyId('');
+    if (await run(`/admin/properties/${listing.id}/feature`, 'POST', { period }, `"${listing.primary}" is now featured.`)) setListing(null);
   };
 
   return (
@@ -24,14 +26,11 @@ export default function AdminFeatured() {
       {banner}
 
       <form onSubmit={feature} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-4">
-        <div>
-          <label htmlFor="fid" className="mb-1 block text-sm font-medium">Feature a listing (listing ID)</label>
-          <input id="fid" type="number" min="1" required value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className="w-32 rounded border border-gray-300 px-3 py-1.5 text-sm" />
-        </div>
+        <EntityPicker label="Feature a listing" placeholder="Search by title, area or broker name" fetchOptions={findListings} value={listing} onChange={setListing} />
         <select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)} className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
           <option value="week">7 days</option><option value="month">30 days</option>
         </select>
-        <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Feature</button>
+        <button disabled={!listing} className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Feature</button>
       </form>
 
       <ListFrame list={list} emptyTitle="No featured requests here">

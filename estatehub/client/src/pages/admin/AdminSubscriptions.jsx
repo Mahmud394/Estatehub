@@ -2,23 +2,25 @@ import { useState } from 'react';
 import { usePagedAdmin } from '../../hooks/usePagedAdmin.js';
 import { FilterSelect, ListFrame, StatusPill, useAction } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
+import EntityPicker from '../../components/EntityPicker.jsx';
+import { findUsers } from '../../utils/adminLookups.js';
 
 export default function AdminSubscriptions() {
   const [status, setStatus] = useState('pending');
-  const [brokerId, setBrokerId] = useState('');
+  const [broker, setBroker] = useState(null);
   const [grantPeriod, setGrantPeriod] = useState('monthly');
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState(null);
   const list = usePagedAdmin('/admin/subscriptions', { status });
   const { run, banner } = useAction(list.reload);
 
   const grant = async (e) => {
     e.preventDefault();
-    if (await run(`/admin/brokers/${Number(brokerId)}/grant-plan`, 'POST', { period: grantPeriod }, 'Premium granted.')) setBrokerId('');
+    if (await run(`/admin/brokers/${broker.id}/grant-plan`, 'POST', { period: grantPeriod }, `Premium granted to ${broker.primary}.`)) setBroker(null);
   };
 
   const grantClient = async (e) => {
     e.preventDefault();
-    if (await run(`/admin/clients/${Number(clientId)}/grant-plan`, 'POST', { period: grantPeriod }, 'Premium granted.')) setClientId('');
+    if (await run(`/admin/clients/${client.id}/grant-plan`, 'POST', { period: grantPeriod }, `Premium granted to ${client.primary}.`)) setClient(null);
   };
 
   return (
@@ -30,23 +32,17 @@ export default function AdminSubscriptions() {
       {banner}
 
       <form onSubmit={grant} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-4">
-        <div>
-          <label htmlFor="gid" className="mb-1 block text-sm font-medium">Give Premium to broker (user ID)</label>
-          <input id="gid" type="number" min="1" required value={brokerId} onChange={(e) => setBrokerId(e.target.value)} className="w-32 rounded border border-gray-300 px-3 py-1.5 text-sm" />
-        </div>
+        <EntityPicker label="Give Premium to broker" placeholder="Search by name or email" fetchOptions={findUsers('broker')} value={broker} onChange={setBroker} />
         <select aria-label="Period" value={grantPeriod} onChange={(e) => setGrantPeriod(e.target.value)} className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
           <option value="monthly">1 month</option><option value="yearly">1 year</option>
         </select>
-        <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Grant</button>
+<button disabled={!broker} className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Grant</button>
       </form>
 
       <form onSubmit={grantClient} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-4">
-        <div>
-          <label htmlFor="cid" className="mb-1 block text-sm font-medium">Give Premium to client (user ID)</label>
-          <input id="cid" type="number" min="1" required value={clientId} onChange={(e) => setClientId(e.target.value)} className="w-32 rounded border border-gray-300 px-3 py-1.5 text-sm" />
-        </div>
+        <EntityPicker label="Give Premium to client" placeholder="Search by name or email" fetchOptions={findUsers('client')} value={client} onChange={setClient} />
         <span className="pb-2 text-sm text-gray-500">uses the period chosen above</span>
-        <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Grant</button>
+        <button disabled={!client} className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Grant</button>
       </form>
 
       <ListFrame list={list} emptyTitle="No plan requests here">

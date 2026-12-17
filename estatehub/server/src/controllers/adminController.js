@@ -52,9 +52,14 @@ async function stats(req, res, next) {
 // ---------- listings ----------
 async function listProperties(req, res, next) {
   try {
-    const { page, limit, status } = req.validQuery;
+    const { page, limit, status, q } = req.validQuery;
     const w = statusWhere('p.approval_status', status);
-    const [{ total }] = await query(`SELECT COUNT(*) AS total FROM properties p ${w.sql}`, w.params);
+    if (q) {
+      const like = `%${q}%`;
+      w.sql += `${w.sql ? ' AND' : 'WHERE'} (p.title LIKE ? OR p.area LIKE ? OR p.city LIKE ? OR u.full_name LIKE ?)`;
+      w.params.push(like, like, like, like);
+    }
+    const [{ total }] = await query(`SELECT COUNT(*) AS total FROM properties p JOIN users u ON u.id = p.broker_id ${w.sql}`, w.params);
     const rows = await query(
       `SELECT p.id, p.title, p.category, p.purpose, p.price, p.city, p.area, p.approval_status, p.rejection_reason,
               p.availability_status, p.is_demo, p.created_at, u.id AS broker_id, u.full_name AS broker_name

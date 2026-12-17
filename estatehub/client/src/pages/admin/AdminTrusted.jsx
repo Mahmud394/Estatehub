@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { usePagedAdmin } from '../../hooks/usePagedAdmin.js';
 import { FilterSelect, ListFrame, StatusPill, useAction } from '../../components/AdminBits.jsx';
 import { formatDate } from '../../utils/format.js';
+import EntityPicker from '../../components/EntityPicker.jsx';
+import { findUsers } from '../../utils/adminLookups.js';
 
 export default function AdminTrusted() {
   const [status, setStatus] = useState('pending');
-  const [brokerId, setBrokerId] = useState('');
+  const [broker, setBroker] = useState(null);
   const list = usePagedAdmin('/admin/trusted', { status });
   const { run, banner } = useAction(list.reload);
 
   const grant = async (e) => {
     e.preventDefault();
-    if (await run(`/admin/brokers/${Number(brokerId)}/grant-trusted`, 'POST', undefined, 'Trusted badge granted.')) setBrokerId('');
+    if (await run(`/admin/brokers/${broker.id}/grant-trusted`, 'POST', undefined, `Trusted badge granted to ${broker.primary}.`)) setBroker(null);
   };
   const reject = (id) => {
     const reason = window.prompt('Reason for the broker (optional):', '');
@@ -28,11 +30,8 @@ export default function AdminTrusted() {
       {banner}
 
       <form onSubmit={grant} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-4">
-        <div>
-          <label htmlFor="tid" className="mb-1 block text-sm font-medium">Give the badge to a verified broker (user ID)</label>
-          <input id="tid" type="number" min="1" required value={brokerId} onChange={(e) => setBrokerId(e.target.value)} className="w-32 rounded border border-gray-300 px-3 py-1.5 text-sm" />
-        </div>
-        <button className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white">Grant 12 months</button>
+        <EntityPicker label="Give the badge to a verified broker" placeholder="Search by name or email" fetchOptions={findUsers('broker')} value={broker} onChange={setBroker} />
+        <button disabled={!broker} className="rounded bg-forest px-4 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Grant 12 months</button>
       </form>
 
       <ListFrame list={list} emptyTitle="No badge requests here">
